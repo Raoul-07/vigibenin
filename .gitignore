@@ -1,0 +1,19 @@
+# Secrets : ne jamais versionner
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+
+# Divers
+.DS_Store
+*.log
+.idea/
+.vscode/
