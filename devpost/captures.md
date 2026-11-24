@@ -1,31 +1,40 @@
 # Visuels Devpost (#21)
 
-Les fichiers finaux vont dans `devpost/images/`. On les fait **après** #8, #13, #14 et #15, quand le bot et la page fonctionnent pour de vrai.
+Les images finales sont dans `devpost/images/`, toutes en **1800 × 1200 px (3:2)**. Elles sont produites par `devpost/captures.py`, qu'on peut relancer après chaque changement (par exemple quand les audios en fon seront prêts).
 
-## Liste des captures
+Il n'y a pas de bot en ligne pour la démo (DECISIONS.md, 7 déc.). Les captures montrent donc la **page web en ligne** et le **simulateur du bot**, qui utilise le même moteur et les mêmes textes. Ce n'est pas présenté comme une application de messagerie : la barre du terminal dit « Simulateur du bot ».
 
-| # | Capture | Source | Dépend de | Fichier |
-|---|---|---|---|---|
-| 1 | Accueil `/start` avec le message de confidentialité | WhatsApp, numéro de test | #6 | `01-accueil.png` |
-| 2 | Verdict 🔴 (faux agent Mobile Money) + boutons | WhatsApp | #8 | `02-verdict-rouge.png` |
-| 3 | Verdict 🟢 (message normal) | WhatsApp | #8 | `03-verdict-vert.png` |
-| 4 | Audio fongbé reçu dans la conversation | WhatsApp | #17 | `04-audio-fongbe.png` |
-| 5 | Signalement : choix de la commune + confirmation | WhatsApp | #13 | `05-signalement.png` |
-| 6 | Alerte reçue par un abonné | WhatsApp | #14 | `06-alerte.png` |
-| 7 | Page web : verdict + liste des communes | `web/` | #15 | `07-page-web.png` |
+## Liste des images
 
-Devpost accepte jusqu'à 6 ou 7 images, ce qui reste à vérifier sur le formulaire. Si on doit en retirer une, on retire la n° 3.
+| Fichier | Ce qu'on voit | Source |
+|---|---|---|
+| `00-couverture.png` | Image de couverture : nom, promesse, verdict 🔴 avec la question à poser | `devpost/couverture.html` |
+| `01-verdict-rouge.png` | Le vérificateur : faux service client → 🔴, indices, « Demande-lui », conseil | Page en ligne, vraie IA (Groq) |
+| `02-verdict-vert.png` | Le vérificateur : message normal → 🟢, sans fausse assurance | Page en ligne, vraie IA (Groq) |
+| `03-signalement-alerte.png` | Signalement (commune), alerte reçue par un abonné de la commune, puis STOP | Simulateur du bot |
+| `04-maquette-ussd.png` | La vision : la pause avant le code secret pendant un appel inconnu (#43) | Page web, étiquette « Maquette » visible |
+| `05-carte.png` | Carte des 77 communes, étiquette « Chiffres inventés » visible | Page web |
 
-## Image de couverture
+Ordre conseillé sur Devpost : 01, 03, 04, 05, 02. Si on doit en retirer une, on retire la 02.
 
-- [ ] Nom du projet, slogan (« Vérifier, signaler, alerter, en fongbé et en français ») et une bulle de verdict 🔴
-- [ ] Format 3:2 (vérifier la taille demandée sur Devpost au moment de l'envoi)
-- [ ] Aucun logo d'opérateur ni de WhatsApp : ce sont des marques déposées
+**Pas encore possible :** l'audio en fongbé (#17) n'est pas enregistré. Quand il le sera, relancer le script ; on pourra ajouter une capture de la maquette USSD sur « 🔊 Alerte en fon ».
 
-## Règles avant chaque capture
+## Refaire les captures
 
-- [ ] **Uniquement des données synthétiques** : messages inventés, liens en `.example`, aucun vrai numéro
-- [ ] Masquer les numéros de téléphone de l'équipe (barre du haut de WhatsApp, numéro de test)
-- [ ] Masquer l'heure et la batterie, ou garder les mêmes sur toutes les captures
-- [ ] Pour la page web, ne jamais montrer le bandeau « Maquette » : capturer la page branchée sur le vrai back
-- [ ] Mêmes dimensions pour toutes les captures du téléphone
+```bash
+pip install playwright && playwright install chromium          # une seule fois, hors requirements.txt
+.venv/bin/python -m backend &                                   # serveur local, base vide
+python devpost/captures.py --url http://localhost:8000 --verdicts https://vigibenin.onrender.com
+```
+
+- `--verdicts` : un serveur qui a la clé d'IA. Sinon le verdict affiche « Analyse simplifiée » et le script prévient.
+- `--url` : la page pour la maquette et la carte. Une fois #51 et #52 fusionnés et déployés, `--url https://vigibenin.onrender.com` suffit pour tout.
+- Le simulateur tape les saisies une par une, avec une pause, comme une vraie personne. Sans ça, l'alerte s'afficherait au mauvais endroit dans le terminal.
+
+## Règles (vérifiées sur les images actuelles)
+
+- [x] **Uniquement des données synthétiques** : les exemples inventés de la page et de `data/`, liens en `.example`, aucun vrai numéro. Le numéro de la maquette (`+229 01 00 00 00 00`) est fictif.
+- [x] **La carte ne montre jamais de faux « vrais signalements »** : capturer avec une base vide. La page affiche alors l'exemple, étiqueté « Chiffres inventés ».
+- [x] Jamais le bandeau « Maquette » du mode `?maquette=1` : les verdicts viennent du vrai vérificateur.
+- [x] Aucun logo d'opérateur, de WhatsApp ni de Telegram (marques déposées). La couverture n'utilise pas de photo (les photos CC BY-SA demanderaient un crédit sur l'image).
+- [x] Mêmes dimensions pour toutes les images.
