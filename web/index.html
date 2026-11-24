@@ -2,81 +2,83 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VigiBénin : vérifie un message suspect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#1f1b16">
+  <title>VigiBénin : ce message est-il une arnaque ?</title>
   <meta name="description" content="Colle un message suspect : VigiBénin te dit si c'est une arnaque et quelle question poser pour la démasquer. Rien n'est enregistré.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="bandeau-maquette" class="bandeau-maquette" hidden>
-    Maquette : les réponses sont fictives, le vérificateur n'est pas branché.
+    Maquette : réponses fictives, le vérificateur n'est pas branché.
   </div>
 
-  <header class="entete">
-    <div class="conteneur">
-      <p class="marque">VigiBénin</p>
-      <h1>Ce message est-il une arnaque ?</h1>
-      <p class="accroche">Colle le message reçu. On te dit si c'est une arnaque, et quelle question poser pour la démasquer.</p>
-    </div>
-  </header>
+  <div class="scene">
+    <!-- Visible sur grand écran seulement : le jury arrive souvent sur ordinateur. -->
+    <aside class="presentation" aria-labelledby="titre-presentation">
+      <p class="marque marque-grande">VigiBénin</p>
+      <h1 id="titre-presentation">Ce message est-il une arnaque ?</h1>
+      <p class="presentation-texte">Colle-le dans la conversation. Tu sauras si c'est une arnaque, et quelle question poser pour la démasquer.</p>
+      <ul class="promesses">
+        <li>Sur WhatsApp, en français et en fongbé</li>
+        <li>Ton message est analysé puis oublié</li>
+        <li>Les liens ne sont jamais ouverts</li>
+      </ul>
+    </aside>
 
-  <main class="conteneur">
-    <section class="carte" aria-labelledby="titre-verif">
-      <h2 id="titre-verif">Essayer le vérificateur</h2>
-
-      <form id="form-verif" novalidate>
-        <label for="texte">Colle un message suspect</label>
-        <textarea id="texte" name="texte" rows="6" maxlength="2000" required
-          placeholder="Exemple : Bonjour, ici le service client. Votre compte va être bloqué…"></textarea>
-        <p class="note">🔒 Rien n'est enregistré : le message est analysé puis oublié. Les liens ne sont jamais ouverts.</p>
-
-        <div class="exemples">
-          <p class="exemples-titre">Ou essaie un exemple (messages inventés) :</p>
-          <div id="liste-exemples" class="exemples-liste"></div>
+    <section class="telephone" aria-label="Conversation avec VigiBénin">
+      <header class="barre">
+        <span class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#1f1b16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div class="barre-titre">
+          <p class="marque">VigiBénin</p>
+          <p class="barre-statut">vérifie les messages suspects</p>
         </div>
+        <button type="button" class="bouton-info" id="bouton-info" aria-haspopup="dialog" aria-label="Comment ça marche et limites">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </header>
 
-        <button type="submit" id="bouton-verif" class="bouton-principal">Vérifier le message</button>
-      </form>
-
-      <div id="resultat" class="resultat" aria-live="polite" hidden></div>
-    </section>
-
-    <section class="carte" aria-labelledby="titre-alertes">
-      <div class="titre-avec-badge">
-        <h2 id="titre-alertes">Arnaques signalées par commune</h2>
-        <span class="badge-fictif">Données fictives</span>
+      <div class="mur" id="mur">
+        <ol class="fil" id="fil" aria-live="polite" aria-relevant="additions"></ol>
       </div>
-      <p class="note">Signalements des 7 derniers jours. Pour la démo, ces chiffres sont <strong>inventés</strong>. Un signalement contient seulement le type d'arnaque, la commune et la date.</p>
-      <ol id="liste-communes" class="communes"></ol>
-    </section>
 
-    <section class="carte" aria-labelledby="titre-comment">
-      <h2 id="titre-comment">Comment ça marche</h2>
-      <ol class="etapes">
-        <li><strong>Vérifier.</strong> Sur WhatsApp, tu transfères le message louche à VigiBénin. Il répond avec un verdict 🔴 🟠 🟢 et une question à poser à l'expéditeur.</li>
-        <li><strong>Écouter.</strong> Le verdict existe aussi en audio, en fongbé.</li>
-        <li><strong>Signaler.</strong> En un bouton, de façon anonyme : seulement le type d'arnaque, la commune et la date.</li>
-        <li><strong>Alerter.</strong> Quand une arnaque revient plusieurs fois dans une commune, les abonnés de cette commune sont prévenus.</li>
-      </ol>
+      <form class="saisie" id="form-verif" novalidate>
+        <div class="suggestions" id="liste-exemples" aria-label="Exemples de messages inventés"></div>
+        <div class="saisie-ligne">
+          <label for="texte" class="visuellement-cache">Colle un message suspect</label>
+          <textarea id="texte" name="texte" rows="1" maxlength="2000" required
+            placeholder="Colle le message suspect ici"></textarea>
+          <button type="submit" id="bouton-verif" class="bouton-envoi" aria-label="Vérifier le message">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10 15 12 3.4 14z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <p class="saisie-note">🔒 Rien n'est enregistré.</p>
+      </form>
     </section>
+  </div>
 
-    <section class="carte" aria-labelledby="titre-limites">
-      <h2 id="titre-limites">Ce que VigiBénin ne fait pas</h2>
+  <dialog class="feuille" id="feuille-info" aria-labelledby="titre-info">
+    <form method="dialog" class="feuille-contenu">
+      <h2 id="titre-info" tabindex="-1" autofocus>Comment ça marche</h2>
+      <ul class="etapes">
+        <li><span aria-hidden="true">🔍</span> <strong>Vérifier.</strong> Tu envoies le message louche. Tu reçois un verdict et une question à poser.</li>
+        <li><span aria-hidden="true">🔊</span> <strong>Écouter.</strong> Le verdict existe en audio, en fongbé.</li>
+        <li><span aria-hidden="true">🚨</span> <strong>Signaler.</strong> Sur WhatsApp, en un bouton. On garde seulement le type d'arnaque, la commune et la date.</li>
+        <li><span aria-hidden="true">🔔</span> <strong>Être alerté.</strong> Quand une arnaque revient dans ta commune, tu es prévenu.</li>
+      </ul>
+      <h2>Ce que VigiBénin ne fait pas</h2>
       <ul class="limites">
         <li>Il peut se tromper. En cas de doute, n'envoie rien et appelle ton opérateur au numéro officiel.</li>
         <li>Il ne rembourse pas et ne bloque pas de compte.</li>
-        <li>Il n'ouvre jamais les liens : il regarde seulement l'adresse.</li>
-        <li>Il ne comprend pas encore le fongbé parlé. Les audios en fongbé sont pré-enregistrés.</li>
-        <li>Il ne garde ni ton message, ni ton numéro.</li>
+        <li>Il n'ouvre jamais les liens.</li>
+        <li>Il ne comprend pas encore le fongbé parlé : les audios sont pré-enregistrés.</li>
       </ul>
-    </section>
-  </main>
-
-  <footer class="pied">
-    <div class="conteneur">
-      <p>Projet SafeSpace Hacks 2026. Tous les exemples de cette page sont synthétiques.</p>
-    </div>
-  </footer>
+      <p class="feuille-pied">Projet SafeSpace Hacks 2026. Tous les exemples sont inventés.</p>
+      <button class="bouton-fermer" value="fermer">J'ai compris</button>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
