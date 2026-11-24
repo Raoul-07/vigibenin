@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VigiBénin : vérifie un message suspect</title>
+  <meta name="description" content="Colle un message suspect : VigiBénin te dit si c'est une arnaque et quelle question poser pour la démasquer. Rien n'est enregistré.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="bandeau-maquette" class="bandeau-maquette" hidden>
+    Maquette : les réponses sont fictives, le vérificateur n'est pas branché.
+  </div>
+
+  <header class="entete">
+    <div class="conteneur">
+      <p class="marque">VigiBénin</p>
+      <h1>Ce message est-il une arnaque ?</h1>
+      <p class="accroche">Colle le message reçu. On te dit si c'est une arnaque, et quelle question poser pour la démasquer.</p>
+    </div>
+  </header>
+
+  <main class="conteneur">
+    <section class="carte" aria-labelledby="titre-verif">
+      <h2 id="titre-verif">Essayer le vérificateur</h2>
+
+      <form id="form-verif" novalidate>
+        <label for="texte">Colle un message suspect</label>
+        <textarea id="texte" name="texte" rows="6" maxlength="2000" required
+          placeholder="Exemple : Bonjour, ici le service client. Votre compte va être bloqué…"></textarea>
+        <p class="note">🔒 Rien n'est enregistré : le message est analysé puis oublié. Les liens ne sont jamais ouverts.</p>
+
+        <div class="exemples">
+          <p class="exemples-titre">Ou essaie un exemple (messages inventés) :</p>
+          <div id="liste-exemples" class="exemples-liste"></div>
+        </div>
+
+        <button type="submit" id="bouton-verif" class="bouton-principal">Vérifier le message</button>
+      </form>
+
+      <div id="resultat" class="resultat" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="carte" aria-labelledby="titre-alertes">
+      <div class="titre-avec-badge">
+        <h2 id="titre-alertes">Arnaques signalées par commune</h2>
+        <span class="badge-fictif">Données fictives</span>
+      </div>
+      <p class="note">Signalements des 7 derniers jours. Pour la démo, ces chiffres sont <strong>inventés</strong>. Un signalement contient seulement le type d'arnaque, la commune et la date.</p>
+      <ol id="liste-communes" class="communes"></ol>
+    </section>
+
+    <section class="carte" aria-labelledby="titre-comment">
+      <h2 id="titre-comment">Comment ça marche</h2>
+      <ol class="etapes">
+        <li><strong>Vérifier.</strong> Sur WhatsApp, tu transfères le message louche à VigiBénin. Il répond avec un verdict 🔴 🟠 🟢 et une question à poser à l'expéditeur.</li>
+        <li><strong>Écouter.</strong> Le verdict existe aussi en audio, en fongbé.</li>
+        <li><strong>Signaler.</strong> En un bouton, de façon anonyme : seulement le type d'arnaque, la commune et la date.</li>
+        <li><strong>Alerter.</strong> Quand une arnaque revient plusieurs fois dans une commune, les abonnés de cette commune sont prévenus.</li>
+      </ol>
+    </section>
+
+    <section class="carte" aria-labelledby="titre-limites">
+      <h2 id="titre-limites">Ce que VigiBénin ne fait pas</h2>
+      <ul class="limites">
+        <li>Il peut se tromper. En cas de doute, n'envoie rien et appelle ton opérateur au numéro officiel.</li>
+        <li>Il ne rembourse pas et ne bloque pas de compte.</li>
+        <li>Il n'ouvre jamais les liens : il regarde seulement l'adresse.</li>
+        <li>Il ne comprend pas encore le fongbé parlé. Les audios en fongbé sont pré-enregistrés.</li>
+        <li>Il ne garde ni ton message, ni ton numéro.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur">
+      <p>Projet SafeSpace Hacks 2026. Tous les exemples de cette page sont synthétiques.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

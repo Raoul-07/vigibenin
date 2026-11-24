@@ -1,0 +1,14 @@
+{
+  "_avertissement": "DONNÉES FICTIVES pour la démo (#15). Aucune n'est un vrai signalement. À remplacer par la route agrégée du back quand #13 sera prête.",
+  "periode_jours": 7,
+  "communes": [
+    { "commune": "Cotonou",       "signalements": { "faux_agent_momo": 9, "erreur_transfert": 5, "fausse_offre": 3 } },
+    { "commune": "Abomey-Calavi", "signalements": { "fausse_offre": 7, "faux_agent_momo": 4, "investissement_miracle": 2 } },
+    { "commune": "Porto-Novo",    "signalements": { "erreur_transfert": 4, "usurpation_proche": 3 } },
+    { "commune": "Parakou",       "signalements": { "faux_gain": 4, "faux_agent_momo": 2 } },
+    { "commune": "Bohicon",       "signalements": { "faux_agent_momo": 3, "faux_gain": 1 } },
+    { "commune": "Ouidah",        "signalements": { "usurpation_proche": 2, "erreur_transfert": 1 } },
+    { "commune": "Djougou",       "signalements": { "fausse_offre": 2 } },
+    { "commune": "Natitingou",    "signalements": { "investissement_miracle": 1 } }
+  ]
+}
