@@ -32,9 +32,23 @@ Les chemins se règlent dans l'objet `CONFIG`, en haut de `app.js`.
 
 ## Choix de design
 
-- **Une conversation.** Le public utilise déjà ce geste tous les jours sur WhatsApp. L'accueil, les arnaques de la semaine et les verdicts sont des bulles. « Comment ça marche » et les limites sont derrière le bouton ℹ.
-- **La tenture.** Le fond de la conversation reprend des formes plates colorées sur tissu sombre, inspirées des appliqués d'Abomey. Le motif est un SVG de moins de 1 Ko intégré au CSS.
-- **Pas de vert WhatsApp ni de logo.** On n'imite pas une marque : les bulles de l'utilisateur sont ocre pâle.
-- **Aucune police web.** Chaque Ko coûte de la data à l'utilisateur, et un CDN de polices voit son IP.
-- **Mobile d'abord.** La page fonctionne comme une appli plein écran. Le champ de saisie est en bas et les exemples sont des réponses rapides. Sur un écran large (≥ 900 px), une colonne de présentation s'affiche à côté du téléphone, pour le jury.
+La page reprend la structure d'un site de service public (référence choisie par l'équipe) : une photo avec une carte verte, des cartes d'action, des blocs photo + vert, une cartographie. Les couleurs sont le vert profond, la menthe et le jaune. Le rouge est réservé au danger. On n'utilise ni drapeau ni armoiries, pour que le site ne passe pas pour un site de l'État.
+
+- **Le vérificateur reste une conversation**, intégrée dans sa section.
+- **Carte des arnaques** : les 77 communes sont coloriées selon le nombre de signalements, avec un filtre par type d'arnaque et un zoom sur le sud (la côte concentre les signalements).
+- **Aucune police web** : chaque Ko coûte de la data, et un CDN de polices voit l'IP du visiteur. Les titres utilisent la police condensée du téléphone quand elle existe.
+- **Images légères** : sur téléphone, la photo de la une fait 78 Ko. La carte (`donnees/communes.json`) fait 35 Ko.
 - Entrée insère un retour à la ligne, parce que les messages collés en ont souvent. Pour envoyer : le bouton ➤, ou Ctrl/Cmd + Entrée.
+
+## Sources et licences
+
+| Fichier | Source | Licence |
+|---|---|---|
+| `images/zem-calavi-*.jpg` | [Zémidjan Abomey Calavi](https://commons.wikimedia.org/wiki/File:Z%C3%A9midjan_Abomey_Calavi.jpg), Oloudare king | CC BY-SA 4.0 |
+| `images/zem-porto-novo.jpg` | [Zemidjan Porto Novo](https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg), Oloudare king | CC BY-SA 4.0 |
+| `images/amazone.jpg` | [Monument de l'Amazone au Benin](https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg), Alfrednadjere | CC BY-SA 4.0 |
+| `donnees/communes.json` | [geoBoundaries](https://www.geoboundaries.org) BEN ADM2 (Map Maker Ltd., Stanford Earthworks) | Domaine public |
+
+Les photos ont été réduites et compressées. Les crédits sont affichés en bas de la page, comme l'exige la licence CC BY-SA. Les tracés ont été simplifiés (Douglas-Peucker), et les noms de communes accentués à la main.
+
+**Pinterest** sert uniquement d'inspiration : les images qu'on y trouve appartiennent à leurs auteurs, on ne les met pas sur le site.

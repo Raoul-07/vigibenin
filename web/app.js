@@ -19,11 +19,14 @@
   var CONFIG = {
     api: "/api/analyser",
     textes: "/contenu/reponses.json",
-    alertes: "donnees-demo.json",   // à remplacer par la route agrégée du back (#13)
-    audio: "/audio",                // fichiers {categorie}.ogg (#17)
+    alertes: "donnees-demo.json",       // à remplacer par la route agrégée du back (#13)
+    communes: "donnees/communes.json",  // tracés geoBoundaries (domaine public)
+    audio: "/audio",                    // fichiers {categorie}.ogg (#17)
     delaiMs: 15000,
     pauseEntreRequetesMs: 2000,
-    communesAffichees: 4,
+    reperes: 4,                         // communes nommées sur la carte
+    // Zoom sur le sud : la côte concentre la population et les signalements.
+    zoneSud: { x: 74, y: 528, l: 134, h: 86 },
     // ?maquette=1 : réponses fictives pour développer la page sans back.
     maquette: params.get("maquette") === "1"
   };
@@ -31,21 +34,32 @@
   // Accueil propre au web : sur WhatsApp on « transfère », ici on « colle ».
   var ACCUEIL = "👋 Bonjour, je suis *VigiBénin*.\nColle ici un message qui te semble louche : je te dis si c'est une arnaque, et quelle question poser pour la démasquer.";
 
+  // Pictogramme par catégorie (symboles définis dans index.html).
+  var ICONES = {
+    tout: "i-tout",
+    faux_agent_momo: "i-tel",
+    erreur_transfert: "i-echange",
+    fausse_offre: "i-diplome",
+    faux_gain: "i-cadeau",
+    investissement_miracle: "i-courbe",
+    usurpation_proche: "i-proche"
+  };
+
   // Exemples synthétiques. Numéros et liens volontairement factices (.example).
   var EXEMPLES = [
     {
-      id: "momo",
-      libelle: "🔴 Faux service client",
+      id: "momo", icone: "i-tel",
+      libelle: "Faux service client",
       texte: "Bonjour, ici le service client Mobile Money. Votre compte sera bloqué aujourd'hui suite à une mise à jour. Pour le garder actif, envoyez-nous votre code secret par retour de message. Urgent."
     },
     {
-      id: "transfert",
-      libelle: "🔴 Erreur de transfert",
+      id: "transfert", icone: "i-echange",
+      libelle: "Erreur de transfert",
       texte: "Bonsoir maman, j'ai envoyé 25 000 F sur ton numéro par erreur, c'était pour payer l'hôpital de mon fils. Stp renvoie-moi ça vite sur ce numéro, Dieu te bénisse."
     },
     {
-      id: "normal",
-      libelle: "🟢 Message normal",
+      id: "normal", icone: "i-loupe",
+      libelle: "Message normal",
       texte: "Salut, la réunion de l'association est déplacée à samedi 16 h, même endroit. Pense à apporter le cahier des cotisations. Bonne soirée !"
     }
   ];
@@ -75,6 +89,15 @@
     }
   };
 
+  // Échelle de la carte : nombre de signalements -> couleur (du calme au danger).
+  var PALIERS = [
+    { min: 10, couleur: "#c0322a", libelle: "10 et +" },
+    { min: 6,  couleur: "#e0791c", libelle: "6 à 9" },
+    { min: 3,  couleur: "#f7cf3c", libelle: "3 à 5" },
+    { min: 1,  couleur: "#a8d8bc", libelle: "1 à 2" },
+    { min: 0,  couleur: "#dfe7e2", libelle: "aucun" }
+  ];
+
   var el = {
     bandeau: document.getElementById("bandeau-maquette"),
     form: document.getElementById("form-verif"),
@@ -83,10 +106,14 @@
     exemples: document.getElementById("liste-exemples"),
     mur: document.getElementById("mur"),
     fil: document.getElementById("fil"),
-    boutonInfo: document.getElementById("bouton-info"),
-    feuille: document.getElementById("feuille-info")
+    filtres: document.getElementById("filtres"),
+    carte: document.getElementById("carte-benin"),
+    encart: document.getElementById("carte-encart"),
+    carteInfo: document.getElementById("carte-info"),
+    legende: document.getElementById("legende")
   };
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
   var textes = null;
   var exempleChoisi = null;
   var derniereRequete = 0;
@@ -117,7 +144,18 @@
   }
 
   function nomCategorie(id) {
-    return (textes.categories && textes.categories[id]) || id;
+    return (textes && textes.categories && textes.categories[id]) || id;
+  }
+
+  function icone(id, taille) {
+    return '<svg width="' + taille + '" height="' + taille + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  function charger(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url + " : " + r.status);
+      return r.json();
+    });
   }
 
   // ---------- Conversation ----------
@@ -132,9 +170,9 @@
 
   // On montre le haut de la nouvelle bulle : on lit un verdict par son titre.
   function montrer(bulle) {
-    var haut = bulle.offsetTop - 12;
+    var haut = bulle.offsetTop - el.fil.offsetTop - 12;
     var bas = el.mur.scrollHeight - el.mur.clientHeight;
-    el.mur.scrollTo({ top: Math.min(haut, bas), behavior: mouvementReduit ? "auto" : "smooth" });
+    el.mur.scrollTo({ top: Math.max(0, Math.min(haut, bas)), behavior: mouvementReduit ? "auto" : "smooth" });
   }
 
   function bulleBot(html, classes) {
@@ -164,7 +202,7 @@
     return n.titre;
   }
 
-  // Renvoie { niveau, tete, corps[] } : la tête est la ligne colorée, le corps le reste.
+  // Renvoie { niveau, tete, corps[], limite } : la tête est la ligne colorée, le corps le reste.
   function construireVerdict(r) {
     var niveau = choisirNiveau(r);
     var indices = (r.indices || []).slice(0, textes.verdict.nombre_max_indices);
@@ -195,7 +233,7 @@
 
   function htmlVerdict(r) {
     var v = construireVerdict(r);
-    var html = '<div class="verdict-tete">' + formater(v.tete) + "</div><div class=\"verdict-corps\">";
+    var html = '<div class="verdict-tete">' + formater(v.tete) + '</div><div class="verdict-corps">';
     if (r.mode_degrade) html += '<p class="degrade">' + formater(textes.messages.mode_degrade) + "</p>";
     v.corps.forEach(function (ligne) {
       html += "<p" + (ligne === v.limite ? ' class="limite"' : "") + ">" + formater(ligne) + "</p>";
@@ -295,11 +333,9 @@
       });
   }
 
-  // ---------- Saisie ----------
-
   function ajusterHauteur() {
     el.texte.style.height = "auto";
-    el.texte.style.height = Math.min(el.texte.scrollHeight, 152) + "px";
+    el.texte.style.height = Math.min(el.texte.scrollHeight, 144) + "px";
   }
 
   function brancherSaisie() {
@@ -322,52 +358,209 @@
     EXEMPLES.forEach(function (ex) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "suggestion";
-      b.textContent = ex.libelle;
+      b.className = "tuile";
+      b.innerHTML = '<span class="tuile-icone">' + icone(ex.icone, 20) + "</span>" + echapper(ex.libelle);
       b.addEventListener("click", function () {
         exempleChoisi = ex.id;
         envoyer(ex.texte);
       });
       el.exemples.appendChild(b);
     });
+  }
 
-    el.boutonInfo.addEventListener("click", function () {
-      if (typeof el.feuille.showModal === "function") el.feuille.showModal();
+  // ---------- Carte des arnaques (lecture seule, agrégée) ----------
+
+  var carte = { communes: [], parId: {}, signalements: {}, filtre: "tout", choisie: null };
+
+  function compter(id, filtre) {
+    var s = carte.signalements[id];
+    if (!s) return 0;
+    if (filtre !== "tout") return s[filtre] || 0;
+    return Object.keys(s).reduce(function (t, k) { return t + s[k]; }, 0);
+  }
+
+  function palier(n) {
+    for (var i = 0; i < PALIERS.length; i++) if (n >= PALIERS[i].min) return PALIERS[i];
+    return PALIERS[PALIERS.length - 1];
+  }
+
+  function principale(id) {
+    var s = carte.signalements[id] || {};
+    var cles = Object.keys(s).sort(function (a, b) { return s[b] - s[a]; });
+    return cles[0];
+  }
+
+  function decrire(id) {
+    var c = carte.parId[id];
+    var n = compter(id, carte.filtre);
+    var html = "<strong>" + echapper(c.nom) + "</strong><br>";
+    if (!n) {
+      html += carte.filtre === "tout" ? "Aucun signalement cette semaine." : "Aucun signalement de ce type cette semaine.";
+    } else {
+      html += n + " signalement" + (n > 1 ? "s" : "") + " cette semaine";
+      if (carte.filtre === "tout") html += ", surtout : " + echapper(nomCategorie(principale(id)));
+      html += ".";
+    }
+    el.carteInfo.innerHTML = html;
+  }
+
+  function choisirCommune(id) {
+    if (carte.choisie) carte.parId[carte.choisie].traces.forEach(function (t) { t.classList.remove("choisie"); });
+    carte.choisie = id;
+    carte.parId[id].traces.forEach(function (t) { t.classList.add("choisie"); });
+    decrire(id);
+  }
+
+  function svgEl(nom, attrs) {
+    var n = document.createElementNS(SVG_NS, nom);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    return n;
+  }
+
+  function dansEncart(c) {
+    var z = CONFIG.zoneSud;
+    return c.cx >= z.x && c.cx <= z.x + z.l && c.cy >= z.y && c.cy <= z.y + z.h;
+  }
+
+  function tracerCommunes(parent, c) {
+    var p = svgEl("path", { d: c.d, "class": "commune-trace" });
+    p.addEventListener("click", function () { choisirCommune(c.id); });
+    p.addEventListener("mouseenter", function () { decrire(c.id); });
+    p.addEventListener("focus", function () { choisirCommune(c.id); });
+    p.addEventListener("keydown", function (evt) {
+      if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); choisirCommune(c.id); }
     });
-    // Toucher le fond sombre ferme la feuille.
-    el.feuille.addEventListener("click", function (evt) {
-      if (evt.target === el.feuille) el.feuille.close();
+    parent.appendChild(p);
+    return p;
+  }
+
+  function dessinerCarte(geo) {
+    var z = CONFIG.zoneSud;
+    var svg = svgEl("svg", { viewBox: geo.viewBox });
+    var groupe = svgEl("g");
+    var reperes = svgEl("g");
+    svg.appendChild(groupe);
+    // Cadre pointillé : la zone agrandie à côté.
+    svg.appendChild(svgEl("rect", { x: z.x, y: z.y, width: z.l, height: z.h, "class": "zone-zoom" }));
+    svg.appendChild(reperes);
+
+    var svgSud = svgEl("svg", { viewBox: [z.x, z.y, z.l, z.h].join(" "), "class": "encart" });
+    var groupeSud = svgEl("g");
+    var reperesSud = svgEl("g", { "class": "reperes-encart" });
+    svgSud.appendChild(groupeSud);
+    svgSud.appendChild(reperesSud);
+
+    geo.communes.forEach(function (c) {
+      c.traces = [tracerCommunes(groupe, c)];
+      if (c.cy > z.y - 25) c.traces.push(tracerCommunes(groupeSud, c));
+      carte.parId[c.id] = c;
+    });
+    [svg, svgSud].forEach(function (s) {
+      s.addEventListener("mouseleave", function () { if (carte.choisie) decrire(carte.choisie); });
+    });
+
+    carte.communes = geo.communes;
+    carte.reperes = reperes;
+    carte.reperesEncart = reperesSud;
+    el.carte.innerHTML = "";
+    el.carte.appendChild(svg);
+    el.encart.innerHTML = "";
+    el.encart.appendChild(svgSud);
+
+    el.legende.innerHTML = PALIERS.slice().reverse().map(function (p) {
+      return '<span><i style="background:' + p.couleur + '"></i>' + p.libelle + "</span>";
+    }).join("");
+  }
+
+  // Étiquette à droite du point, sauf dans la moitié est (on la met à gauche pour ne pas sortir du cadre).
+  // Les étiquettes d'un même côté trop proches sont décalées vers le bas.
+  function poserRepere(groupe, c, placees, taille, milieu) {
+    var r = taille * 0.42, ecart = taille * 1.15;
+    var droite = c.cx < milieu;
+    var ty = c.cy + taille * 0.37;
+    placees.forEach(function (p) { if (p.droite === droite && Math.abs(p.y - ty) < ecart) ty = p.y + ecart; });
+    placees.push({ y: ty, droite: droite });
+    var g = svgEl("g", { "class": "repere" });
+    g.appendChild(svgEl("circle", { cx: c.cx, cy: c.cy, r: r }));
+    var t = svgEl("text", {
+      x: droite ? c.cx + r + 2 : c.cx - r - 2, y: ty,
+      "text-anchor": droite ? "start" : "end", "font-size": taille
+    });
+    t.textContent = c.nom;
+    g.appendChild(t);
+    groupe.appendChild(g);
+  }
+
+  function colorerCarte() {
+    var classement = [];
+    carte.communes.forEach(function (c) {
+      var n = compter(c.id, carte.filtre);
+      c.traces.forEach(function (t) {
+        t.setAttribute("fill", palier(n).couleur);
+        // Seules les communes avec des signalements sont focalisables : pas 77 arrêts au clavier.
+        t.classList.toggle("active", n > 0);
+        if (n > 0) {
+          t.setAttribute("role", "button");
+          t.setAttribute("aria-label", c.nom + " : " + n + " signalement" + (n > 1 ? "s" : ""));
+        } else {
+          t.removeAttribute("role");
+          t.removeAttribute("aria-label");
+        }
+        t.removeAttribute("tabindex");
+      });
+      // Une seule cible clavier par commune : celle de l'encart si elle existe (plus grande).
+      if (n > 0) c.traces[c.traces.length - 1].setAttribute("tabindex", "0");
+      if (n > 0) classement.push({ c: c, n: n });
+    });
+
+    // Repères nommés pour les communes les plus touchées, dans l'encart si elles y sont.
+    classement.sort(function (a, b) { return b.n - a.n; });
+    carte.reperes.innerHTML = "";
+    carte.reperesEncart.innerHTML = "";
+    var placees = [], placeesEncart = [];
+    classement.slice(0, CONFIG.reperes).forEach(function (r) {
+      var z = CONFIG.zoneSud;
+      if (dansEncart(r.c)) poserRepere(carte.reperesEncart, r.c, placeesEncart, 5.2, z.x + z.l / 2);
+      else poserRepere(carte.reperes, r.c, placees, 15, 200);
+    });
+
+    if (carte.choisie) choisirCommune(carte.choisie);
+    else if (classement.length) choisirCommune(classement[0].c.id);
+    else el.carteInfo.textContent = "Aucun signalement de ce type cette semaine.";
+  }
+
+  function dessinerFiltres() {
+    var ids = ["tout"].concat(Object.keys(textes.categories).filter(function (k) { return k !== "aucune"; }));
+    ids.forEach(function (id) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "filtre";
+      b.setAttribute("aria-pressed", id === "tout" ? "true" : "false");
+      var libelle = id === "tout" ? "Toutes les arnaques" : nomCategorie(id);
+      b.innerHTML = '<span class="tuile-icone">' + icone(ICONES[id] || "i-tout", 18) + "</span>" + echapper(libelle);
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(el.filtres.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        carte.filtre = id;
+        colorerCarte();
+      });
+      el.filtres.appendChild(b);
     });
   }
 
-  // ---------- Arnaques de la semaine (lecture seule, agrégé) ----------
-
-  function bulleCommunes(donnees) {
-    var lignes = donnees.communes.map(function (c) {
-      var types = Object.keys(c.signalements).map(function (k) { return [k, c.signalements[k]]; })
-        .sort(function (a, b) { return b[1] - a[1]; });
-      var total = types.reduce(function (s, t) { return s + t[1]; }, 0);
-      return { commune: c.commune, total: total, principal: types[0][0] };
-    }).sort(function (a, b) { return b.total - a.total; }).slice(0, CONFIG.communesAffichees);
-
-    var html = "<p>⚠️ <strong>Cette semaine, des arnaques circulent ici :</strong></p>" +
-      '<ul class="communes">' + lignes.map(function (l) {
-        return '<li class="commune"><span class="commune-nom">' + echapper(l.commune) + "</span>" +
-          '<span class="commune-total">' + l.total + "</span>" +
-          '<span class="commune-type">surtout : ' + echapper(nomCategorie(l.principal)) + "</span></li>";
-      }).join("") + "</ul>" +
-      '<p><span class="etiquette">Chiffres inventés</span> pour la démo.</p>';
-    ajouterBulle("bot", html);
+  function chargerCarte() {
+    return Promise.all([charger(CONFIG.communes), charger(CONFIG.alertes)]).then(function (res) {
+      res[1].communes.forEach(function (c) { carte.signalements[c.id] = c.signalements; });
+      dessinerCarte(res[0]);
+      dessinerFiltres();
+      colorerCarte();
+    }).catch(function (e) {
+      console.error("[VigiBénin]", e);
+      el.carteInfo.textContent = "La carte n'a pas pu se charger. Recharge la page dans quelques minutes.";
+    });
   }
 
   // ---------- Démarrage ----------
-
-  function charger(url) {
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error(url + " : " + r.status);
-      return r.json();
-    });
-  }
 
   if (CONFIG.maquette) el.bandeau.hidden = false;
   verrouiller(true);
@@ -377,11 +570,9 @@
     textes = t;
     brancherSaisie();
     verrouiller(false);
-    return charger(CONFIG.alertes).then(bulleCommunes).catch(function (e) {
-      console.error("[VigiBénin]", e); // la liste des communes est secondaire : on n'affiche rien
-    });
+    return chargerCarte();
   }).catch(function (e) {
     console.error("[VigiBénin]", e);
-    ajouterBulle("bot", "<p>La page n'a pas pu se charger. Recharge-la dans quelques minutes.</p>");
+    ajouterBulle("bot", "<p>Le vérificateur n'a pas pu se charger. Recharge la page dans quelques minutes.</p>");
   });
 })();
