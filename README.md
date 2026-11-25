@@ -12,7 +12,7 @@ Un assistant sur WhatsApp (ou Telegram) qui aide chacun à **vérifier** un mess
 ## Protection des données
 
 1. Le message analysé n'est jamais stocké : il est analysé en mémoire, puis oublié.
-2. Aucun numéro de téléphone en clair : un identifiant haché avec sel, utilisé seulement pour les abonnements.
+2. Aucun numéro de téléphone en clair. Pour un signalement, aucun numéro n'est gardé (un hash salé, conservé 24 h au plus, sert seulement à éviter les doublons). Pour un abonnement aux alertes, le numéro est chiffré (clé hors du dépôt), utilisé uniquement pour envoyer les alertes, et effacé dès que la personne écrit STOP.
 3. Un signalement = type d'arnaque + commune + date. Rien d'autre.
 4. Le bot dit ce qu'il garde, dès le premier message.
 5. Aucun lien n'est ouvert automatiquement : on analyse l'adresse sans visiter la page.
