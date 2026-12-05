@@ -1,0 +1,20 @@
+{
+  "_avertissement": "DONNÉES FICTIVES pour la démo (#15). Aucune n'est un vrai signalement. À remplacer par la route agrégée du back quand #13 sera prête. « id » = identifiant de commune de donnees/communes.json.",
+  "periode_jours": 7,
+  "communes": [
+    { "id": "cotonou",       "signalements": { "faux_agent_momo": 9, "erreur_transfert": 5, "fausse_offre": 3 } },
+    { "id": "abomey-calavi", "signalements": { "fausse_offre": 7, "faux_agent_momo": 4, "investissement_miracle": 2 } },
+    { "id": "porto-novo",    "signalements": { "erreur_transfert": 4, "usurpation_proche": 3 } },
+    { "id": "parakou",       "signalements": { "faux_gain": 4, "faux_agent_momo": 2, "fausse_offre": 1 } },
+    { "id": "seme-kpodji",   "signalements": { "faux_agent_momo": 3, "investissement_miracle": 2 } },
+    { "id": "bohicon",       "signalements": { "faux_agent_momo": 3, "faux_gain": 1 } },
+    { "id": "ouidah",        "signalements": { "usurpation_proche": 2, "erreur_transfert": 1 } },
+    { "id": "abomey",        "signalements": { "erreur_transfert": 2, "faux_gain": 1 } },
+    { "id": "lokossa",       "signalements": { "faux_agent_momo": 2 } },
+    { "id": "djougou",       "signalements": { "fausse_offre": 2 } },
+    { "id": "allada",        "signalements": { "usurpation_proche": 1, "faux_agent_momo": 1 } },
+    { "id": "kandi",         "signalements": { "faux_gain": 2 } },
+    { "id": "natitingou",    "signalements": { "investissement_miracle": 1 } },
+    { "id": "malanville",    "signalements": { "erreur_transfert": 1 } }
+  ]
+}
