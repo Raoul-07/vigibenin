@@ -28,6 +28,7 @@ from pathlib import Path
 
 from .fournisseurs import Fournisseur, depuis_environnement
 from .injection import detecter_injection
+from .nouveau_numero import detecter_nouveau_numero
 from .liens import LIEN, Signal, analyser_liens
 
 TAXONOMIE = json.loads((Path(__file__).resolve().parent.parent / "data" / "taxonomie.json").read_text(encoding="utf-8"))
@@ -159,11 +160,11 @@ def valider(brut: str | None) -> dict | None:
 
 
 def verifications(texte: str) -> list[Signal]:
-    """Constats faits sans LLM : injection de prompt (#11) puis liens (#10).
+    """Constats faits sans LLM : injection de prompt (#11), liens (#10), « nouveau numéro ».
 
     Utilisable seul par le mode dégradé (#12) quand le LLM ne répond pas.
     """
-    return detecter_injection(texte) + analyser_liens(texte)
+    return detecter_injection(texte) + analyser_liens(texte) + detecter_nouveau_numero(texte)
 
 
 def fusionner_indices(du_modele: list[str], verifies: list[str]) -> list[str]:
