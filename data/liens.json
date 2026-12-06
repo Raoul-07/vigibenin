@@ -1,0 +1,33 @@
+{
+  "_lisez_moi": [
+    "Règles d'analyse des liens (issue #10), lues par ia/liens.py. Aucune page n'est jamais ouverte (règle 5) : on regarde seulement l'adresse écrite dans le message.",
+    "marques : noms que les escrocs imitent dans leurs adresses. « motifs » est écrit en minuscules, sans tiret. Une adresse est une imitation si un motif apparaît dans son nom alors que le domaine n'est pas exactement <motif>.<suffixe officiel> (ex. celtiis-maj.example, mtn.bonus.example, m0m0.example).",
+    "suffixes_officiels : fins d'adresse admises pour le domaine exact d'une marque (ex. mtn.bj). Ailleurs (mtn.top, celtiis.example), c'est une imitation.",
+    "Pour ajouter une marque, un raccourcisseur ou une extension : modifier ce fichier, puis lancer python3 -m unittest ia.test_liens."
+  ],
+  "a_verifier": [
+    "Vérifier les domaines officiels des opérateurs et des services (MTN Bénin, Moov Africa Bénin, Celtiis, SBEE, SONEB, sites en gouv.bj) et ajuster suffixes_officiels si l'un d'eux n'est pas en .bj, .com ou .africa.",
+    "Compléter la liste des marques avec les banques et les services que l'équipe voit imités dans les arnaques réelles."
+  ],
+  "marques": [
+    { "nom": "MTN", "motifs": ["mtn"] },
+    { "nom": "MoMo", "motifs": ["momo", "mobilemoney"] },
+    { "nom": "Moov Africa", "motifs": ["moov", "moovafrica", "moovmoney"] },
+    { "nom": "Celtiis", "motifs": ["celtiis"] },
+    { "nom": "Flooz", "motifs": ["flooz"] },
+    { "nom": "la SBEE", "motifs": ["sbee"] },
+    { "nom": "la SONEB", "motifs": ["soneb"] },
+    { "nom": "l'État", "motifs": ["gouv"], "indice": "le lien imite un site de l'État" }
+  ],
+  "suffixes_officiels": ["bj", "gouv.bj", "com.bj", "com", "africa"],
+  "raccourcisseurs": [
+    "bit.ly", "bit.do", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "v.gd", "cutt.ly",
+    "rb.gy", "shorturl.at", "tiny.cc", "rebrand.ly", "s.id", "t.ly", "buff.ly", "shorte.st",
+    "adf.ly", "lnkd.in", "tr.im", "qrco.de", "short.gy", "urlz.fr"
+  ],
+  "tld_inhabituels": [
+    "xyz", "top", "club", "online", "site", "icu", "buzz", "tk", "ml", "ga", "cf", "gq",
+    "live", "shop", "click", "link", "work", "rest", "cyou", "sbs", "bond", "monster",
+    "cfd", "quest", "win", "loan", "vip", "fun", "zip", "mov"
+  ]
+}
