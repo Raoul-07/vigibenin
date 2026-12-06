@@ -1,0 +1,123 @@
+{
+  "_lisez_moi": [
+    "Textes du bot (issue #9). Ce fichier est la source de vérité : le bot WhatsApp (#6, #8), Telegram (#23) et la page web (#15) lisent les mêmes textes.",
+    "Les {accolades} sont des variables à remplacer par le code. *gras* et _italique_ suivent la syntaxe WhatsApp.",
+    "Les identifiants de catégorie sont PROVISOIRES : à aligner sur data/taxonomie.json quand #4 sera fusionnée.",
+    "Limites WhatsApp (à revérifier dans la doc Meta) : 3 boutons max, titre de bouton 20 caractères max, corps 1024 caractères max ; message liste : 10 lignes max, titre de ligne 24 caractères max."
+  ],
+
+  "categories": {
+    "faux_agent_momo": "faux agent Mobile Money",
+    "erreur_transfert": "fausse « erreur de transfert »",
+    "fausse_offre": "fausse bourse, faux emploi ou faux visa",
+    "faux_gain": "faux gain de loterie ou de concours",
+    "investissement_miracle": "faux placement qui rapporte gros",
+    "usurpation_proche": "quelqu'un se fait passer pour un proche",
+    "aucune": "aucune arnaque détectée"
+  },
+
+  "niveaux": {
+    "_regle": "Choisir le niveau à partir de la sortie de analyser() (#7). Première règle qui correspond.",
+    "regles": [
+      { "si_categorie": "aucune", "si_confiance": "haute", "niveau": "vert" },
+      { "si_categorie": "aucune", "si_confiance": "*", "niveau": "orange" },
+      { "si_categorie": "*", "si_confiance": "haute", "niveau": "rouge" },
+      { "si_categorie": "*", "si_confiance": "moyenne", "niveau": "rouge" },
+      { "si_categorie": "*", "si_confiance": "faible", "niveau": "orange" }
+    ],
+    "rouge": {
+      "emoji": "🔴",
+      "titre_haute": "*Arnaque très probable : {categorie_nom}.*",
+      "titre_moyenne": "*Arnaque probable : {categorie_nom}.*"
+    },
+    "orange": {
+      "emoji": "🟠",
+      "titre": "*Prudence. Ça ressemble à : {categorie_nom}.*",
+      "titre_aucune": "*Je ne suis pas sûr. Prudence.*"
+    },
+    "vert": {
+      "emoji": "🟢",
+      "titre": "*Je ne vois pas de signe d'arnaque.*"
+    }
+  },
+
+  "verdict": {
+    "_gabarit": "4 lignes maximum, plus la phrase de limite. Une ligne vide entre chaque bloc. Si une ligne n'a pas de contenu (ex. pas de question pour le vert), on la saute.",
+    "lignes": [
+      "{emoji} {titre}",
+      "*Pourquoi :* {indices}",
+      "*Demande-lui :* « {question_a_poser} »",
+      "*Fais :* {action}"
+    ],
+    "separateur_indices": ", ",
+    "nombre_max_indices": 3,
+    "vert_action": "Reste prudent : ne donne jamais ton code secret, même à un « agent ».",
+    "limite": "_Je peux me tromper. En cas de doute, n'envoie rien et appelle ton opérateur au numéro officiel._"
+  },
+
+  "incertain": {
+    "_quand": "Niveau orange, ou indices vides. Le bot assume son incertitude au lieu d'inventer.",
+    "texte": "🟠 *Je ne suis pas sûr.*\n\nJe n'ai pas assez d'indices pour dire si c'est une arnaque.\n\n*Fais :* ne donne ni code, ni argent, ni photo de ta pièce d'identité tant que tu n'as pas vérifié. Appelle la personne ou l'entreprise avec un numéro que tu connais déjà, pas celui du message.\n\n{limite}"
+  },
+
+  "messages": {
+    "accueil": "👋 Bonjour, je suis *VigiBénin*.\nTransfère-moi un message qui te semble louche : je te dis si c'est une arnaque et quelle question poser pour la démasquer.\n🔒 Je ne garde pas ton message. Si tu signales une arnaque, je garde seulement : le type d'arnaque, la commune et la date. Ton numéro n'est gardé, chiffré, que si tu t'abonnes aux alertes.",
+    "accueil_suite": "Écris *données* pour savoir exactement ce que je garde. Écris *aide* pour voir ce que je sais faire.",
+
+    "confidentialite": "🔒 *Ce que je garde, et ce que je ne garde pas*\n\n1. Ton message : je le lis, je réponds, puis je l'oublie. Il n'est jamais enregistré.\n2. Ton numéro : je ne le garde pas. Si tu t'abonnes aux alertes, je le garde chiffré, seulement pour t'envoyer les alertes de ta commune. Écris *STOP* et je l'efface.\n3. Un signalement, c'est : le type d'arnaque, la commune et la date. Rien d'autre.\n4. Les liens : je ne les ouvre jamais. Je regarde seulement l'adresse.\n\nÉcris *STOP* à tout moment pour arrêter les alertes.",
+
+    "aide": "Ce que je sais faire :\n• *Vérifier* : transfère-moi un message louche.\n• *Signaler* : après un verdict, appuie sur « Signaler l'arnaque ».\n• *Alertes* : écris *alertes* pour être prévenu quand une arnaque circule dans ta commune.\n• *STOP* : arrêter les alertes.\n\nCe que je ne fais pas : je ne rembourse pas, je ne bloque pas de compte, je ne comprends pas encore le fongbé parlé.",
+
+    "analyse_en_cours": "🔎 J'analyse le message…",
+
+    "mode_degrade": "_Analyse simplifiée : l'IA est indisponible pour le moment. Je me base sur des règles simples, je peux donc rater des choses._",
+
+    "erreur": "😕 Je n'ai pas réussi à analyser ce message. Réessaie dans quelques minutes.\nEn attendant : ne donne ni code, ni argent.",
+
+    "message_vide": "Je n'ai pas trouvé de texte à analyser. Transfère-moi le message louche, ou copie-colle son texte ici.",
+
+    "type_non_gere": "Je ne sais lire que le texte pour l'instant. Copie-colle le texte du message ici, ou écris ce qu'on t'a dit."
+  },
+
+  "boutons": {
+    "_regle": "3 boutons max par message, titre ≤ 20 caractères (emoji compris). L'id est renvoyé au webhook quand l'utilisateur appuie.",
+    "signaler": { "id": "signaler", "titre": "Signaler l'arnaque" },
+    "ecouter_fongbe": { "id": "ecouter_fongbe", "titre": "Écouter en fongbé" },
+    "abonner": { "id": "abonner", "titre": "Alertes ma commune" },
+    "par_niveau": {
+      "rouge": ["signaler", "ecouter_fongbe", "abonner"],
+      "orange": ["signaler", "ecouter_fongbe", "abonner"],
+      "vert": ["ecouter_fongbe", "abonner"]
+    }
+  },
+
+  "signalement": {
+    "_issue": "#13",
+    "choisir_commune": "Dans quelle commune as-tu reçu ce message ?\nJe garde seulement : le type d'arnaque, la commune et la date.",
+    "bouton_liste": "Choisir la commune",
+    "autre_commune": "Écris le nom de ta commune.",
+    "merci": "✅ Merci, c'est noté : *{categorie_nom}* à *{commune}*.\nTon signalement protège les prochaines personnes visées. Ton message et ton numéro ne sont pas enregistrés.",
+    "deja_signale": "Tu as déjà signalé ce message. Merci !"
+  },
+
+  "abonnement": {
+    "_issue": "#14",
+    "choisir_commune": "De quelle commune veux-tu recevoir les alertes ?",
+    "confirme": "🔔 C'est fait : je te préviendrai quand une arnaque circule à *{commune}*.\nÉcris *STOP* pour arrêter.",
+    "stop": "🔕 C'est fait, tu ne recevras plus d'alertes. J'ai effacé ton abonnement.",
+    "pas_abonne": "Tu n'es abonné à aucune alerte."
+  },
+
+  "alerte": {
+    "_issue": "#14",
+    "_modele_meta": "À soumettre comme modèle « utility ». {{1}} = commune, {{2}} = type d'arnaque, {{3}} = question à poser. À vérifier dans la doc Meta : une variable ne doit pas commencer ni finir le texte.",
+    "modele_meta": "⚠️ Alerte VigiBénin : une arnaque circule à {{1}} en ce moment ({{2}}). Si on te contacte, demande : « {{3}} ». Ne donne jamais ton code secret. Écris STOP pour ne plus recevoir d'alertes.",
+    "texte_libre": "⚠️ *Alerte à {commune}*\nUne arnaque circule en ce moment : *{categorie_nom}*.\n*Si on te contacte, demande :* « {question_a_poser} »\nNe donne jamais ton code secret.\n\n_Écris STOP pour ne plus recevoir d'alertes._"
+  },
+
+  "fongbe": {
+    "_issue": "#17",
+    "envoi": "🔊 Voici le verdict en fongbé.",
+    "indisponible": "L'audio en fongbé n'est pas encore prêt pour ce type de message. Désolé !"
+  }
+}
