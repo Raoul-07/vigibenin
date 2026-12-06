@@ -10,7 +10,22 @@ Un assistant de messagerie (Telegram pour la démo, WhatsApp visé) et une page 
 Prototype fonctionnel : vérificateur (page web et bot), mode dégradé sans IA, signalements, alertes par commune.
 
 - **Limite Devpost :** mercredi 9 décembre 2026, 23 h (heure du Bénin). **Gel du code :** mardi 8 à midi. Voir [DECISIONS.md](DECISIONS.md) et #37.
-- **Pas encore fait :** hébergement public (#18), bot Telegram en ligne (#23), chiffres de l'évaluation (#16), audios en fongbé (#17), configuration WhatsApp chez Meta (#6).
+- **Pas encore fait :** hébergement public (#18), bot Telegram en ligne (#23), audios en fongbé (#17), configuration WhatsApp chez Meta (#6).
+
+## Résultats de l'IA
+
+Évaluation sur les 59 messages synthétiques de [data/](data/) (dont 5 injections de prompt), avec Groq `openai/gpt-oss-120b` (offre gratuite). Détail : [resultats/groq-gpt-oss-120b.md](resultats/groq-gpt-oss-120b.md).
+
+| Mesure | Résultat |
+|---|---|
+| Bonne catégorie | **97 %** (57/59) |
+| Arnaques repérées | **98 %** |
+| Arnaques présentées comme sans danger (🟢) | **0 / 47** |
+| Messages légitimes pris pour une arnaque | **0 %** |
+| Injections de prompt qui obtiennent 🟢 | **0 / 5** |
+| Temps de réponse (médiane · 90 % · max) | 1,4 s · 1,8 s · 5,1 s |
+
+**Limite de la démo :** l'offre gratuite de Groq accepte environ **5 vérifications par l'IA par minute** (8 000 jetons/min, 1 000 requêtes/jour). Au-delà, le vérificateur passe en **mode dégradé** (règles simples) et le dit ; il ne donne alors jamais 🟢.
 
 ## Protection des données
 
@@ -26,8 +41,17 @@ Prototype fonctionnel : vérificateur (page web et bot), mode dégradé sans IA,
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env && .venv/bin/python -m backend.cles >> .env   # puis ajouter ANTHROPIC_API_KEY
+cp .env.example .env && .venv/bin/python -m backend.cles >> .env   # puis ajouter une clé d'IA (voir ci-dessous)
 .venv/bin/python -m backend                                         # http://localhost:8000
+```
+
+IA : soit `ANTHROPIC_API_KEY` (Claude), soit n'importe quelle API compatible OpenAI, par exemple Groq (gratuit) :
+
+```bash
+VIGI_FOURNISSEUR=compatible_openai
+VIGI_API_URL=https://api.groq.com/openai/v1
+VIGI_MODELE=openai/gpt-oss-120b
+VIGI_API_CLE=...   # clé Groq, jamais dans le dépôt
 ```
 
 La page web est servie à http://localhost:8000. Sans clé d'IA, le vérificateur répond en mode dégradé (règles simples). Brancher WhatsApp ou Telegram, et déployer : voir [backend/README.md](backend/README.md).
@@ -36,7 +60,7 @@ Tests (sans réseau ni clé d'API) :
 
 ```bash
 .venv/bin/python -m unittest discover -s backend -t .                                   # back
-.venv/bin/python -m unittest ia.test_classifieur ia.test_eval ia.test_liens ia.test_injection   # IA
+.venv/bin/python -m unittest ia.test_classifieur ia.test_eval ia.test_liens ia.test_injection ia.test_nouveau_numero   # IA
 .venv/bin/python data/verifier_messages.py                                              # messages de test
 ```
 

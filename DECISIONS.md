@@ -8,7 +8,7 @@ Chaque décision d'équipe est notée ici : date, décision, pourquoi.
 - [x] Canal : WhatsApp ou Telegram ? → produit : **WhatsApp** (23 nov.) ; démo : **Telegram** (6 déc.)
 - [x] Stack : **Python 3.12 + FastAPI**, page web en HTML/CSS/JS sans framework (6 déc.)
 - [ ] Hébergement (#18)
-- [ ] Modèle d'IA : fournisseur Claude ; modèle choisi après l'évaluation (#16)
+- [x] Modèle d'IA pour la démo : **Groq `openai/gpt-oss-120b`** (offre gratuite), d'après l'évaluation (6 déc.)
 - [ ] Voix fongbé : synthèse vocale utilisable ou audios enregistrés ? Quel locuteur fongbé ?
 - [ ] Représentant Devpost
 - [ ] Heure du point quotidien
@@ -27,3 +27,4 @@ Chaque décision d'équipe est notée ici : date, décision, pourquoi.
 | 6 déc. 2026 | IA : **Claude** par défaut (`ia/fournisseurs.py`, réglable par `.env`). Le modèle sera fixé d'après les résultats de l'évaluation (#16) : précision, temps de réponse (< 10 s, #8) et coût. | Le classifieur est indépendant du fournisseur ; on choisit sur des chiffres, pas au jugé. |
 | 6 déc. 2026 | **Gel du code mardi 8 déc. à midi**, soumission Devpost **mardi 8 au soir**. Après le gel, seulement des corrections de bugs. | Garder une journée de marge avant la limite du 9 déc. à 23 h (voir #37). |
 | 6 déc. 2026 | **Positionnement** : VigiBénin vise ceux que les outils existants ignorent (téléphone basique, USSD, peu de lecture). Vision : le **« coupe-circuit » opérateur** (pause USSD + alerte vocale en fon pendant l'appel de l'escroc). Pour le hackathon : vision + maquette USSD cliquable, pas d'intégration opérateur. Détails : [docs/vision-et-recherche.md](docs/vision-et-recherche.md). | La recherche montre que tous les outils anti-arnaque (Android, Scam Signal, Airtel…) supposent un smartphone ou une banque ; personne ne protège l'utilisateur USSD pendant l'arnaque, et rien n'est documenté en Afrique de l'Ouest francophone. |
+| 6 déc. 2026 | **IA de la démo : Groq `openai/gpt-oss-120b`** (offre gratuite, API compatible OpenAI). Claude reste possible par `.env`. Ajout d'une règle déterministe « nouveau numéro » qui interdit le 🟢. | Évaluation (#16) : 97 % de bonnes catégories, 0/47 arnaque en 🟢, 0 % de faux positifs, 0/5 injection en 🟢, médiane 1,4 s. Gratuit, et l'offre gratuite n'entraîne pas sur nos données (contrairement à Mistral et Gemini). Limite : environ 5 vérifications IA par minute, puis mode dégradé. |
