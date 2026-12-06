@@ -17,3 +17,8 @@ build/
 *.log
 .idea/
 .vscode/
+
+# Back : base SQLite locale, captures de test
+donnees_back/
+*.db
+.playwright-mcp/

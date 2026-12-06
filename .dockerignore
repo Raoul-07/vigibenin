@@ -1,0 +1,9 @@
+.env
+.env.*
+.git
+.venv
+venv
+**/__pycache__
+donnees_back
+*.db
+.playwright-mcp

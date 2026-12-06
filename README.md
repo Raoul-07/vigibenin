@@ -21,7 +21,13 @@ Un assistant sur WhatsApp (ou Telegram) qui aide chacun à **vérifier** un mess
 
 ## Lancer le projet
 
-*À compléter une fois la stack choisie (voir [DECISIONS.md](DECISIONS.md)).*
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env && .venv/bin/python -m backend.cles >> .env   # puis ajouter ANTHROPIC_API_KEY
+.venv/bin/python -m backend                                         # http://localhost:8000
+```
+
+La page web est servie à http://localhost:8000. Sans clé d'IA, le vérificateur répond en mode dégradé (règles simples). Brancher WhatsApp ou Telegram, et déployer : voir [backend/README.md](backend/README.md).
 
 ## Équipe
 
