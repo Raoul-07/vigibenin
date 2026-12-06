@@ -54,6 +54,8 @@ Tests (sans réseau ni clé d'API) :
 
 Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Recherche de marché et vision (le « coupe-circuit » opérateur) : [docs/vision-et-recherche.md](docs/vision-et-recherche.md).
+
 ## Équipe
 
 | Rôle | Membre | GitHub |
