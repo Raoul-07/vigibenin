@@ -53,6 +53,15 @@ class TestApi(unittest.TestCase):
         self.assertEqual(r.status_code, 429)
         self.assertEqual(r.headers["retry-after"], "60")
 
+    def test_limite_non_contournable_derriere_un_proxy(self):
+        service = construire(config(limite_par_minute=1, derriere_proxy=True), verificateur=lambda t: dict(VERDICT))
+        client = TestClient(creer_app(service))
+        # Même IP réelle (ajoutée en dernier par le proxy), fausse IP différente à chaque fois devant.
+        codes = [client.post("/api/analyser", json={"texte": "ok"},
+                             headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.7"}).status_code
+                 for i in range(2)]
+        self.assertEqual(codes, [200, 429])
+
     def test_signalements_et_page(self):
         self.service.donnees.signaler("whatsapp", "1", "faux_gain", "cotonou")
         r = self.client.get("/api/signalements")
