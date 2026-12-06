@@ -25,10 +25,10 @@ Un assistant sur WhatsApp (ou Telegram) qui aide chacun à **vérifier** un mess
 
 ## Équipe
 
-| Rôle | Membre |
-|---|---|
-| M1 · Backend | |
-| M2 · Systèmes & réseau | |
-| M3 · Frontend & UX | |
-| M4 · IA | |
-| M5 · Tests & pitch | |
+| Rôle | Membre | GitHub |
+|---|---|---|
+| Idées, coordination, revue et merges | Yanis | [@lokossayanis](https://github.com/lokossayanis) |
+| Backend, bot WhatsApp, déploiement | Raoul | [@Raoul-07](https://github.com/Raoul-07) |
+| Frontend, textes du bot, page web | Victor | [@Jean-Victor-vinksmark](https://github.com/Jean-Victor-vinksmark) |
+| IA, classification des arnaques | Darel | [@darel07](https://github.com/darel07) |
+| Tests, pitch, vidéo, audios fongbé | Shalom | [@Lurcri](https://github.com/Lurcri) |
