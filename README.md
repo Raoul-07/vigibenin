@@ -53,6 +53,7 @@ Tests (sans réseau ni clé d'API) :
 | `devpost/` | Page Devpost, liste des captures | Yanis, Victor |
 
 Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md).
+Recherche de marché et vision (le « coupe-circuit » opérateur) : [docs/vision-et-recherche.md](docs/vision-et-recherche.md).
 
 ## Équipe
 
