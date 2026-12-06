@@ -92,9 +92,11 @@ def construire(config: Config | None = None, verificateur=None) -> Service:
 
 def _ip(requete: Request, config: Config) -> str:
     if config.derriere_proxy:
+        # Le client peut écrire ce qu'il veut au début de X-Forwarded-For ; le proxy de
+        # l'hébergeur ajoute l'IP réelle à la fin. On prend donc le dernier élément.
         transmis = requete.headers.get("x-forwarded-for", "")
         if transmis:
-            return transmis.split(",")[0].strip()
+            return transmis.split(",")[-1].strip()
     return requete.client.host if requete.client else "?"
 
 
