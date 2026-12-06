@@ -106,8 +106,7 @@ class CompatibleOpenAI:
             "response_format": {"type": "json_object"},
             "temperature": 0,
         }
-        # Certains services (Groq, derrière Cloudflare) refusent en 403 l'agent par défaut de urllib.
-        entetes = {"Content-Type": "application/json", "User-Agent": "vigibenin/1.0"}
+        entetes = {"Content-Type": "application/json"}
         if self.cle:
             entetes["Authorization"] = f"Bearer {self.cle}"
         requete = urllib.request.Request(self.url, data=json.dumps(corps).encode(), headers=entetes)

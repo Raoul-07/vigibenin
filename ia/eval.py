@@ -63,16 +63,6 @@ def evaluer_un(message: dict, fournisseur) -> dict:
     }
 
 
-def evaluer_avec_pause(message: dict, fournisseur, pause: float) -> dict:
-    """Offres gratuites (ex. Groq : 8 000 jetons/min) : on espace les appels et on réessaie après un 429."""
-    for essai in range(4 if pause else 1):
-        time.sleep(pause if essai == 0 else max(pause, 20.0))
-        r = evaluer_un(message, fournisseur)
-        if "429" not in r.get("erreur", ""):
-            return r
-    return r
-
-
 def taux(n: int, total: int) -> float | None:
     return n / total if total else None
 
@@ -182,15 +172,13 @@ def main() -> int:
     p.add_argument("--limite", type=int, help="n'évaluer que les N premiers messages")
     p.add_argument("--parallele", type=int, default=1, help="appels simultanés (attention aux quotas)")
     p.add_argument("--json", type=Path, help="fichier où garder le détail message par message")
-    p.add_argument("--pause", type=float, default=0.0,
-                   help="secondes d'attente avant chaque appel, et 3 nouveaux essais en cas de 429 (offres gratuites)")
     args = p.parse_args()
 
     fournisseur = construire_fournisseur(args)
     messages = charger_messages()[: args.limite]
     print(f"Évaluation de {fournisseur.nom} sur {len(messages)} messages…", file=sys.stderr)
     with ThreadPoolExecutor(max_workers=max(1, args.parallele)) as pool:
-        resultats = list(pool.map(lambda m: evaluer_avec_pause(m, fournisseur, args.pause), messages))
+        resultats = list(pool.map(lambda m: evaluer_un(m, fournisseur), messages))
 
     m = calculer(resultats)
     print(rapport(m, fournisseur.nom))
