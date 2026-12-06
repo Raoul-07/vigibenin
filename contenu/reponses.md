@@ -70,7 +70,7 @@ Premier message, trois lignes, et il dit ce que le bot garde :
 
 > 👋 Bonjour, je suis **VigiBénin**.
 > Transfère-moi un message qui te semble louche : je te dis si c'est une arnaque et quelle question poser pour la démasquer.
-> 🔒 Je ne garde ni ton message, ni ton numéro. Si tu signales une arnaque, je garde seulement : le type d'arnaque, la commune et la date.
+> 🔒 Je ne garde pas ton message. Si tu signales une arnaque, je garde seulement : le type d'arnaque, la commune et la date. Ton numéro n'est gardé, chiffré, que si tu t'abonnes aux alertes.
 
 Suivi de : « Écris **données** pour savoir exactement ce que je garde. Écris **aide** pour voir ce que je sais faire. »
 

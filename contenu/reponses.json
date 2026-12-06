@@ -61,10 +61,10 @@
   },
 
   "messages": {
-    "accueil": "👋 Bonjour, je suis *VigiBénin*.\nTransfère-moi un message qui te semble louche : je te dis si c'est une arnaque et quelle question poser pour la démasquer.\n🔒 Je ne garde ni ton message, ni ton numéro. Si tu signales une arnaque, je garde seulement : le type d'arnaque, la commune et la date.",
+    "accueil": "👋 Bonjour, je suis *VigiBénin*.\nTransfère-moi un message qui te semble louche : je te dis si c'est une arnaque et quelle question poser pour la démasquer.\n🔒 Je ne garde pas ton message. Si tu signales une arnaque, je garde seulement : le type d'arnaque, la commune et la date. Ton numéro n'est gardé, chiffré, que si tu t'abonnes aux alertes.",
     "accueil_suite": "Écris *données* pour savoir exactement ce que je garde. Écris *aide* pour voir ce que je sais faire.",
 
-    "confidentialite": "🔒 *Ce que je garde, et ce que je ne garde pas*\n\n1. Ton message : je le lis, je réponds, puis je l'oublie. Il n'est jamais enregistré.\n2. Ton numéro : je ne le garde pas. Si tu t'abonnes aux alertes, je garde seulement un code secret tiré de ton numéro, qui ne permet pas de le retrouver.\n3. Un signalement, c'est : le type d'arnaque, la commune et la date. Rien d'autre.\n4. Les liens : je ne les ouvre jamais. Je regarde seulement l'adresse.\n\nÉcris *STOP* à tout moment pour arrêter les alertes.",
+    "confidentialite": "🔒 *Ce que je garde, et ce que je ne garde pas*\n\n1. Ton message : je le lis, je réponds, puis je l'oublie. Il n'est jamais enregistré.\n2. Ton numéro : je ne le garde pas. Si tu t'abonnes aux alertes, je le garde chiffré, seulement pour t'envoyer les alertes de ta commune. Écris *STOP* et je l'efface.\n3. Un signalement, c'est : le type d'arnaque, la commune et la date. Rien d'autre.\n4. Les liens : je ne les ouvre jamais. Je regarde seulement l'adresse.\n\nÉcris *STOP* à tout moment pour arrêter les alertes.",
 
     "aide": "Ce que je sais faire :\n• *Vérifier* : transfère-moi un message louche.\n• *Signaler* : après un verdict, appuie sur « Signaler l'arnaque ».\n• *Alertes* : écris *alertes* pour être prévenu quand une arnaque circule dans ta commune.\n• *STOP* : arrêter les alertes.\n\nCe que je ne fais pas : je ne rembourse pas, je ne bloque pas de compte, je ne comprends pas encore le fongbé parlé.",
 
