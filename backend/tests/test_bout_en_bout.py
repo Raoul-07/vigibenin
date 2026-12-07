@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import socket
 import threading
 import time
@@ -93,6 +94,11 @@ def erreurs_telegram(methode: str, corps: dict) -> list[str]:
                         e.append("bouton sans texte")
                     if not 1 <= len(b.get("callback_data", "").encode()) <= 64:
                         e.append(f"callback_data hors limites : {b.get('callback_data')!r}")
+    elif methode == "setWebhook":
+        if not corps.get("url", "").startswith("https://"):
+            e.append("le webhook doit être en HTTPS")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", corps.get("secret_token", "")):
+            e.append("secret_token : seulement A-Z, a-z, 0-9, _ et -, 256 au plus")
     elif methode == "answerCallbackQuery":
         if not corps.get("callback_query_id"):
             e.append("callback_query_id manquant")
@@ -269,14 +275,22 @@ def config(**autres) -> Config:
 class TestTelegramDeBoutEnBout(unittest.TestCase):
     def setUp(self):
         self.api = FausseApi("telegram")
-        self.serveur = ServeurReel(config(tg_jeton="123:jeton", tg_secret="secret-tg", tg_api_url=self.api.url))
+        # Secret au format généré par Render (base64, avec + / =) : refusé tel quel par Telegram.
+        self.secret = "c2VjcmV0+Z2VuZXJl/cGFyUmVuZGVy=="
+        self.serveur = ServeurReel(config(tg_jeton="123:jeton", tg_secret=self.secret, tg_api_url=self.api.url,
+                                          url_publique="https://vigibenin.example"))
+        # Au démarrage, le serveur déclare lui-même son webhook à Telegram.
+        self.api.attendre_que(lambda: any(m == "setWebhook" for m, _ in self.api.appels))
+        self.declaration = next(c for m, c in self.api.appels if m == "setWebhook")
+        self.api.appels.clear()
         self.id_maj = 0
 
     def tearDown(self):
         self.serveur.arreter()
         self.api.fermer()
 
-    def maj(self, contenu: dict, secret: str = "secret-tg", id_maj: int | None = None) -> int:
+    def maj(self, contenu: dict, secret: str | None = None, id_maj: int | None = None) -> int:
+        secret = secret or self.declaration["secret_token"]
         if id_maj is None:
             self.id_maj += 1
             id_maj = self.id_maj
@@ -343,6 +357,14 @@ class TestTelegramDeBoutEnBout(unittest.TestCase):
                          "Copie-colle le texte du message ici, ou écris ce qu'on t'a dit.")
 
         self.assertEqual(self.api.erreurs, [])
+
+    def test_webhook_declare_au_demarrage(self):
+        self.assertEqual(self.declaration["url"], "https://vigibenin.example/webhook/telegram")
+        self.assertEqual(self.declaration["allowed_updates"], ["message", "callback_query"])
+        self.assertEqual(self.api.erreurs, [])
+        # Le secret brut ne suffit pas : seul le jeton déclaré à Telegram ouvre le webhook.
+        message = {"message": {"message_id": 1, "chat": {"id": 7, "type": "private"}, "text": "/start"}}
+        self.assertEqual(self.maj(message, secret=self.secret), 401)
 
     def test_securite_et_doublons(self):
         message = {"message": {"message_id": 1, "chat": {"id": 7, "type": "private"}, "text": "/start"}}

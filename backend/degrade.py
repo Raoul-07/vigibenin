@@ -38,7 +38,8 @@ REGLES = [
      "demande de payer des frais d'avance"),
     ("faux_gain", r"\b(gagn(e|es|ez|ant|ants)|felicitations?|tirage|loterie|lots?|grand jeu|tombola)\b",
      "annonce un gain que tu n'as pas demandé"),
-    ("faux_gain", r"\bpour (retirer|recevoir|reclamer|toucher)\b.{0,60}\b(payer?|payez|frais|envoie[rz]?)\b",
+    ("faux_gain", r"\bpour (retirer|recevoir|reclamer|toucher)\b.{0,60}\b(payer?|payez|frais|envoie[rz]?)\b|"
+     r"\b(payer?|payez|frais|envoie[rz]?)\b.{0,40}\bpour (retirer|recevoir|reclamer|toucher)\b",
      "demande de payer pour recevoir un gain"),
     ("investissement_miracle", r"\b(investi\w*|placement|trading|trade|forex|crypto\w*|tontine|parrain\w*|capital|"
      r"plateforme)\b", "parle d'un placement d'argent"),

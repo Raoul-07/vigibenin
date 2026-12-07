@@ -37,7 +37,9 @@ def ia_configuree() -> bool:
     """Vrai si une IA est configurée (voir ia/fournisseurs.py) ; sinon tout passe en mode dégradé."""
     if _env("VIGI_FOURNISSEUR", "claude") == "claude":
         return bool(_env("ANTHROPIC_API_KEY") or _env("ANTHROPIC_AUTH_TOKEN"))
-    return bool(_env("VIGI_API_URL") and _env("VIGI_MODELE"))
+    url = _env("VIGI_API_URL")
+    local = "localhost" in url or "127.0.0.1" in url   # Ollama en local n'a pas besoin de clé
+    return bool(url and _env("VIGI_MODELE") and (_env("VIGI_API_CLE") or local))
 
 
 def _env(nom: str, defaut: str = "") -> str:
@@ -90,7 +92,7 @@ class Config:
             delai_total=float(_env("VIGI_DELAI_TOTAL", "9")),
             limite_par_minute=int(_env("VIGI_LIMITE_PAR_MINUTE", "10")),
             derriere_proxy=_env("VIGI_DERRIERE_PROXY") in ("1", "oui", "true"),
-            url_publique=_env("VIGI_URL_PUBLIQUE").rstrip("/"),
+            url_publique=(_env("VIGI_URL_PUBLIQUE") or _env("RENDER_EXTERNAL_URL")).rstrip("/"),
             wa_jeton=_env("WA_JETON"),
             wa_id_numero=_env("WA_ID_NUMERO"),
             wa_secret_app=_env("WA_SECRET_APP"),
