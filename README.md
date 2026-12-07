@@ -9,8 +9,10 @@ Un assistant de messagerie (Telegram pour la démo, WhatsApp visé) et une page 
 
 Prototype fonctionnel : vérificateur (page web et bot), mode dégradé sans IA, signalements, alertes par commune.
 
+**En ligne : https://vigibenin.onrender.com** (hébergement gratuit Render : le premier chargement après 15 min sans visite peut prendre environ 1 min).
+
 - **Limite Devpost :** mercredi 9 décembre 2026, 23 h (heure du Bénin). **Gel du code :** mardi 8 à midi. Voir [DECISIONS.md](DECISIONS.md) et #37.
-- **Pas encore fait :** hébergement public (#18), bot Telegram en ligne (#23), audios en fongbé (#17), configuration WhatsApp chez Meta (#6).
+- **Pas encore fait :** bot Telegram en ligne (jeton manquant, #23), audios en fongbé (#17), configuration WhatsApp chez Meta (#6).
 
 ## Résultats de l'IA
 
