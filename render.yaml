@@ -27,6 +27,10 @@ services:
         generateValue: true
       - key: VIGI_DERRIERE_PROXY
         value: "1"
+      # IP du visiteur pour la limite de requêtes : en-têtes écrits par Cloudflare (devant Render).
+      # Le dernier élément de X-Forwarded-For est un proxy Render, commun à tous les visiteurs.
+      - key: VIGI_ENTETE_IP
+        value: cf-connecting-ip,true-client-ip
       - key: VIGI_SEUIL_ALERTE
         value: "2"
       # Telegram (#23)

@@ -95,6 +95,12 @@ def construire(config: Config | None = None, verificateur=None) -> Service:
 
 def _ip(requete: Request, config: Config) -> str:
     if config.derriere_proxy:
+        # Chez Render, le dernier élément de X-Forwarded-For est un de ses proxys, partagé par
+        # tous les visiteurs : on lit d'abord l'en-tête que Cloudflare écrase lui-même.
+        for entete in config.entetes_ip:
+            valeur = requete.headers.get(entete, "").strip()
+            if valeur:
+                return valeur
         # Le client peut écrire ce qu'il veut au début de X-Forwarded-For ; le proxy de
         # l'hébergeur ajoute l'IP réelle à la fin. On prend donc le dernier élément.
         transmis = requete.headers.get("x-forwarded-for", "")
