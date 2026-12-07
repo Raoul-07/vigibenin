@@ -80,9 +80,11 @@ Evaluated on our 59 synthetic, labelled messages (47 scams, 12 legitimate messag
 | Prompt injections that got 🟢 | **0 / 5** |
 | Response time (median · p90 · max) | 1.4 s · 1.8 s · 5.1 s |
 
-One scam ("Hi it's me, new number. Are you free?") first came out 🟢 because the model saw nothing wrong. We did not tweak the prompt: we added a deterministic "new number" rule that forbids 🟢 and adds the hint *"call the person on their old number to check"*. The next run had 0 scams in 🟢.
+The one scam not flagged still got 🟠 "not sure", with the hint to call the person back on their old number.
 
-Already measured: **degraded mode alone** (rules, no AI) gets the right category on 54 of the 59 synthetic messages, misses no scam and never shows 🟢 by mistake.
+One scam ("Hi it's me, new number. Are you free?") first came out 🟢 because the model saw nothing wrong. We did not tweak the prompt: we added a deterministic "new number" rule that forbids 🟢 and adds the hint *"call the person on their old number to check"*. The next run had 0 scams in 🟢. Since we wrote this rule after seeing the failure, on the same messages, this run is not an independent test of it.
+
+Already measured: **degraded mode alone** (rules, no AI) gets the right category on 54 of the 59 synthetic messages, misses no scam, never shows 🟢 by mistake, and flags one legitimate message (a security reminder from the operator) as 🟠.
 
 ## Challenges we ran into
 
@@ -99,7 +101,9 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 
 ## What we learned
 
-`[À COMPLÉTER par l'équipe : une phrase par personne ?]`
+- **Darel:** The safeguards that held best were the ones that don't trust the model: when a scam slipped through as 🟢, a ten-line deterministic rule fixed it more reliably than rewording the prompt would have.
+
+`[À COMPLÉTER par l'équipe : une phrase par personne]`
 
 ## What's next
 
