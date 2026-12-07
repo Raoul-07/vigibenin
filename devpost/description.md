@@ -1,7 +1,7 @@
 # Page Devpost : brouillon (#20)
 
 > Brouillon à relire par l'équipe avant de le coller sur Devpost. Le texte est en **anglais** (jury international).
-> Les passages `[À COMPLÉTER]` attendent : le bot Telegram (#23), la vidéo (#19) et les audios en fongbé (#17).
+> Les passages `[À COMPLÉTER]` attendent : la vidéo (#19) et les audios en fongbé (#17).
 > Les champs Devpost sont indiqués en commentaire `<!-- … -->`.
 
 ---
@@ -93,7 +93,7 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 
 - **The model must not be the last line of defence.** A scam message can contain instructions aimed at the classifier. We moved the critical guarantees (no 🟢 on injection, no links, no phone numbers) into deterministic code around the model.
 - **Privacy vs. alerts.** Our first design hashed phone numbers, until we realised you cannot send a WhatsApp message to a hash. We switched to encrypted numbers that *STOP* deletes, and rewrote the bot's privacy text so it never promises more than the code does.
-- **WhatsApp's rules.** Test numbers can only message a few registered phones, and alerts sent more than 24 hours after a user's last message need a template approved by Meta. We kept the core channel-independent and use Telegram for the live demo.
+- **WhatsApp's rules.** Test numbers can only message a few registered phones, and alerts sent more than 24 hours after a user's last message need a template approved by Meta. We kept the core channel-independent: Telegram and WhatsApp are thin adapters, both covered by end-to-end tests against fake APIs. For the hackathon we could not open a live messaging account, so judges try the checker on the web page and the video shows the full bot conversation in our simulator, which runs the exact same engine.
 - **Rate limiting behind a proxy.** On our host, every visitor seemed to come from the same proxy IP: one person could exhaust the free AI quota, or block everyone else. We now read the visitor IP from the header Cloudflare sets itself, and checked in production that forged IPs are still limited.
 - **Writing for people who read little.** Four lines maximum, one idea per sentence, no jargon ("fake message", not "phishing"), WhatsApp's 20-character button limit.
 
@@ -123,7 +123,7 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 - **Demo rate limit:** Groq's free tier allows about **5 AI checks per minute**. Beyond that, the checker switches to degraded mode (rules only) and says so.
 - The classifier can be wrong. It is a second opinion, not a guarantee, and it says so.
 - Evaluated only on synthetic messages written by the team, not on a large real-world dataset.
-- The WhatsApp adapter is written and tested offline, but not yet connected to Meta. The live demo uses Telegram and the web page.
+- **No live chatbot account yet.** The WhatsApp and Telegram adapters are written and tested end to end against fake APIs, but not connected to a real account. The live demo is the web page; the full bot conversation (report, alert, STOP) is shown in the video with our terminal simulator, which uses the same engine, texts and AI.
 - Report data on the map is **synthetic** for the demo. Real reports are kept in a database that the free hosting tier wipes on every redeploy.
 - **Free hosting sleeps** after 15 minutes without visitors: the first visit after that can take about a minute.
 
@@ -132,16 +132,17 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 ## Try it
 
 - **Web demo:** https://vigibenin.onrender.com (if the first load is slow, the free server is waking up: wait about a minute)
-- **Telegram bot:** `[À COMPLÉTER : @nom_du_bot]`
+- **Bot conversation without an account:** `python -m backend.simulateur` (see *Run locally*) plays the whole scenario: subscribe, two reports, alert, STOP.
 - **Video (2–3 min):** `[À COMPLÉTER (#19)]`
 - **Source code:** https://github.com/Raoul-07/vigibenin `[le dépôt est PRIVÉ : le rendre public (Raoul, admin) ou donner un accès au jury, pendant toute la période de jugement]`
 
-**Run locally (3 commands):**
+**Run locally:**
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env && .venv/bin/python -m backend.cles >> .env   # add an AI key (Anthropic or any OpenAI-compatible API, e.g. Groq)
 .venv/bin/python -m backend                                         # open http://localhost:8000
+.venv/bin/python -m backend.simulateur                              # or: the whole bot conversation in the terminal
 ```
 
 Without an API key, the checker runs in degraded mode (rules only) and says so.
