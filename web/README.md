@@ -1,0 +1,54 @@
+# Page web publique (#15)
+
+C'est la page que le jury utilise pour tester VigiBénin sans WhatsApp. Elle est écrite en HTML, CSS et JS, sans framework ni étape de build.
+
+## Lancer en local
+
+Depuis la racine du dépôt (la page lit `/contenu/reponses.json`) :
+
+```bash
+python3 -m http.server 8000
+```
+
+- Avec le vrai vérificateur : http://localhost:8000/web/ (il faut que le back expose `POST /api/analyser`)
+- Sans back, en **mode maquette** : http://localhost:8000/web/?maquette=1 (les réponses sont fictives et un bandeau l'indique)
+
+## Ce que le back doit fournir (#8)
+
+| Route | Rôle |
+|---|---|
+| `POST /api/analyser` `{ "texte": "…" }` | Renvoie la sortie de `analyser()` (#7), avec en option `mode_degrade: true` (#12). Ne stocke rien. |
+| Limite de requêtes | **Côté serveur** (par IP, par exemple 10 par minute) avec une réponse `429`. La pause de 3 s dans la page n'est qu'un confort. |
+| `/contenu/reponses.json` | Ce sont les textes du bot (#9). La page s'en sert pour afficher le même verdict que WhatsApp. |
+| `/audio/{categorie}.ogg` | Ce sont les audios en fongbé (#17). S'il en manque un, la page l'indique. |
+
+Les chemins se règlent dans l'objet `CONFIG`, en haut de `app.js`.
+
+## Données
+
+- `donnees-demo.json` : ces signalements par commune sont **fictifs** et la page l'affiche. Il faudra les remplacer par une route agrégée du back quand #13 sera prête.
+- Les exemples cliquables sont synthétiques. Les liens éventuels doivent utiliser des domaines `.example`.
+- La page n'enregistre rien : pas de cookie, pas de `localStorage`, pas d'outil de statistiques.
+
+## Choix de design
+
+La page reprend la structure d'un site de service public (référence choisie par l'équipe) : une photo avec une carte verte, des cartes d'action, des blocs photo + vert, une cartographie. Les couleurs sont le vert profond, la menthe et le jaune. Le rouge est réservé au danger. On n'utilise ni drapeau ni armoiries, pour que le site ne passe pas pour un site de l'État.
+
+- **Le vérificateur reste une conversation**, intégrée dans sa section.
+- **Carte des arnaques** : les 77 communes sont coloriées selon le nombre de signalements, avec un filtre par type d'arnaque et un zoom sur le sud (la côte concentre les signalements).
+- **Aucune police web** : chaque Ko coûte de la data, et un CDN de polices voit l'IP du visiteur. Les titres utilisent la police condensée du téléphone quand elle existe.
+- **Images légères** : sur téléphone, la photo de la une fait 78 Ko. La carte (`donnees/communes.json`) fait 35 Ko.
+- Entrée insère un retour à la ligne, parce que les messages collés en ont souvent. Pour envoyer : le bouton ➤, ou Ctrl/Cmd + Entrée.
+
+## Sources et licences
+
+| Fichier | Source | Licence |
+|---|---|---|
+| `images/zem-calavi-*.jpg` | [Zémidjan Abomey Calavi](https://commons.wikimedia.org/wiki/File:Z%C3%A9midjan_Abomey_Calavi.jpg), Oloudare king | CC BY-SA 4.0 |
+| `images/zem-porto-novo.jpg` | [Zemidjan Porto Novo](https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg), Oloudare king | CC BY-SA 4.0 |
+| `images/amazone.jpg` | [Monument de l'Amazone au Benin](https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg), Alfrednadjere | CC BY-SA 4.0 |
+| `donnees/communes.json` | [geoBoundaries](https://www.geoboundaries.org) BEN ADM2 (Map Maker Ltd., Stanford Earthworks) | Domaine public |
+
+Les photos ont été réduites et compressées. Les crédits sont affichés en bas de la page, comme l'exige la licence CC BY-SA. Les tracés ont été simplifiés (Douglas-Peucker), et les noms de communes accentués à la main.
+
+**Pinterest** sert uniquement d'inspiration : les images qu'on y trouve appartiennent à leurs auteurs, on ne les met pas sur le site.

@@ -1,0 +1,175 @@
+{
+  "_lisez_moi": [
+    "Taxonomie des arnaques (issue #4). Source de vérité pour le classifieur (#7), les textes du bot (#9, contenu/reponses.json) et le jeu de test (#5).",
+    "Les identifiants (id) sont ceux déjà utilisés dans contenu/reponses.json. Ne pas les renommer sans prévenir l'équipe.",
+    "indices : du plus fort au plus faible. Le classifieur en renvoie au plus 3 (voir reponses.json, verdict.nombre_max_indices).",
+    "question_a_poser : une seule question, à poser à l'expéditeur. Elle doit démasquer l'arnaqueur : il ne peut pas y répondre, ou sa réponse se vérifie.",
+    "action : une phrase courte, affichée après « Fais : » dans le verdict. Le détail va dans ne_pas_faire et verifier_aupres_de.",
+    "Tutoiement pour l'utilisateur (comme reponses.json). Vouvoiement dans la question posée à un inconnu, tutoiement pour un proche."
+  ],
+
+  "a_verifier": [
+    "Numéros officiels des services clients MTN MoMo, Moov Money et Celtiis Cash : on n'en écrit aucun ici tant qu'il n'est pas vérifié à la source. Un faux numéro serait pire que pas de numéro.",
+    "Nom exact et contact de l'OCRC (Office central de répression de la cybercriminalité) pour les signalements.",
+    "AMF-UMOA comme autorité à citer pour vérifier l'agrément d'une société de placement.",
+    "Nom commercial exact du service Mobile Money de Celtiis."
+  ],
+
+  "confiance": {
+    "_regle": "Guide pour le champ confiance de analyser() (#7). Jamais « 100 % sûr ».",
+    "haute": "Au moins deux indices de la catégorie, dont un des deux premiers de la liste (en général : demande de code, d'argent ou de papiers).",
+    "moyenne": "Un indice fort, ou plusieurs indices faibles qui vont dans le même sens.",
+    "faible": "Message court, ambigu ou incomplet ; indices faibles seulement ; ou deux catégories possibles."
+  },
+
+  "signaux_communs": [
+    "demande du code secret ou d'un code reçu par SMS",
+    "demande d'envoyer de l'argent par Mobile Money à un particulier",
+    "urgence ou menace (« dans 1 heure », « compte bloqué »)",
+    "demande de garder le secret ou de ne pas en parler",
+    "lien vers un site inconnu ou qui imite un site officiel (voir #10)"
+  ],
+
+  "categories": [
+    {
+      "id": "faux_agent_momo",
+      "nom": "faux agent Mobile Money",
+      "description": "Quelqu'un se présente comme agent ou service client de MTN MoMo, Moov Money ou Celtiis et demande ton code secret ou un code reçu par SMS, ou te fait composer un code, sous prétexte de mise à jour, de blocage ou de bonus.",
+      "indices": [
+        "demande le code secret ou un code reçu par SMS",
+        "demande de composer un code qui commence par * ou de valider une opération",
+        "annonce un compte bloqué, suspendu ou à mettre à jour",
+        "fixe un délai très court (« dans 30 minutes »)",
+        "écrit ou appelle depuis le numéro d'un particulier",
+        "promet un bonus ou un remboursement si tu agis vite"
+      ],
+      "question_a_poser": "Donnez-moi votre nom et votre matricule : je rappelle le service client au numéro officiel pour vérifier.",
+      "action": "Ne donne jamais ton code secret : aucun agent n'en a besoin. Raccroche et appelle toi-même le service client de ton opérateur.",
+      "ne_pas_faire": [
+        "donner le code secret ou un code reçu par SMS",
+        "composer un code envoyé par l'inconnu",
+        "valider une opération que tu n'as pas lancée"
+      ],
+      "verifier_aupres_de": "le service client de l'opérateur, au numéro trouvé sur son site officiel ou en agence"
+    },
+    {
+      "id": "erreur_transfert",
+      "nom": "fausse « erreur de transfert »",
+      "description": "Tu reçois un SMS qui imite un dépôt Mobile Money, puis un appel ou un message : « je me suis trompé de numéro, renvoie-moi l'argent ». Le SMS est faux : aucun argent n'est arrivé.",
+      "indices": [
+        "demande de renvoyer de l'argent reçu « par erreur »",
+        "le SMS de dépôt vient d'un numéro ordinaire, pas de l'opérateur",
+        "le montant n'apparaît pas dans ton vrai solde",
+        "insiste pour que tu renvoies tout de suite",
+        "demande de renvoyer sur un autre numéro que celui de l'envoi",
+        "te propose de garder une partie pour te remercier"
+      ],
+      "question_a_poser": "Donnez-moi l'ID de la transaction : je vérifie avec mon opérateur et c'est lui qui l'annulera.",
+      "action": "Vérifie ton solde dans le menu ou l'appli officielle, jamais en lisant le SMS. Ne renvoie rien : en cas de vraie erreur, l'envoyeur passe par l'opérateur.",
+      "ne_pas_faire": [
+        "renvoyer de l'argent sans avoir vérifié ton solde",
+        "te fier au SMS reçu pour connaître ton solde",
+        "donner ton code secret pour « annuler » le transfert"
+      ],
+      "verifier_aupres_de": "ton solde dans le menu officiel de ton opérateur, puis son service client"
+    },
+    {
+      "id": "fausse_offre",
+      "nom": "fausse bourse, faux emploi ou faux visa",
+      "description": "Une offre de bourse, d'emploi, de stage ou de visa trop belle, souvent à l'étranger, qui demande de payer des frais (dossier, formation, visa, billet) ou d'envoyer une copie de ta pièce d'identité.",
+      "indices": [
+        "demande de payer des frais avant tout entretien ou toute réponse officielle",
+        "paiement par Mobile Money vers le numéro d'un particulier",
+        "demande la photo de ta pièce d'identité ou de ton passeport",
+        "contact par WhatsApp ou adresse e-mail gratuite, pas par le site officiel",
+        "recrutement sans entretien, places limitées, délai très court",
+        "salaire ou montant de bourse anormalement élevé"
+      ],
+      "question_a_poser": "Sur quelle page du site officiel de votre organisme puis-je retrouver cette offre ?",
+      "action": "Ne paie aucun frais et n'envoie pas tes papiers. Cherche l'offre toi-même sur le site officiel de l'organisme ou de l'ambassade.",
+      "ne_pas_faire": [
+        "payer des frais de dossier à un particulier",
+        "envoyer la photo de ta pièce d'identité ou de ton passeport",
+        "cliquer sur le lien du message pour « postuler »"
+      ],
+      "verifier_aupres_de": "le site officiel de l'organisme, de l'entreprise ou de l'ambassade, trouvé par toi-même"
+    },
+    {
+      "id": "faux_gain",
+      "nom": "faux gain de loterie ou de concours",
+      "description": "On t'annonce un gain (loterie, LNB, tombola, concours d'un opérateur ou d'une marque) et on te demande de payer des frais ou de donner un code pour le recevoir.",
+      "indices": [
+        "demande de payer des frais (dossier, taxe, livraison) pour toucher le gain",
+        "demande ton code secret ou un code reçu par SMS",
+        "gain à un jeu auquel tu n'as pas participé",
+        "se réclame de la LNB, d'un opérateur ou d'une marque depuis un numéro ordinaire",
+        "délai très court pour réclamer le gain"
+      ],
+      "question_a_poser": "À quel jeu ai-je participé, à quelle date, et avec quel numéro de ticket ?",
+      "action": "N'envoie rien : un vrai gain ne se débloque pas en payant par Mobile Money. Vérifie auprès de la LNB ou de la marque, avec un contact trouvé toi-même.",
+      "ne_pas_faire": [
+        "payer des frais pour recevoir un gain",
+        "donner ton code secret ou un code reçu par SMS",
+        "envoyer ta pièce d'identité à l'inconnu"
+      ],
+      "verifier_aupres_de": "la LNB ou la marque citée, par son site ou ses agences officielles"
+    },
+    {
+      "id": "investissement_miracle",
+      "nom": "faux placement qui rapporte gros",
+      "description": "Placement, trading, crypto ou « tontine en ligne » qui promet de gros gains rapides et sans risque, souvent avec parrainage. Les premiers sont payés avec l'argent des nouveaux, puis tout s'arrête.",
+      "indices": [
+        "gain garanti, sans risque, ou argent doublé en quelques jours",
+        "il faut parrainer d'autres personnes pour gagner plus",
+        "retrait impossible ou soumis à de nouveaux frais",
+        "pression pour investir vite (« dernières places », « offre qui expire »)",
+        "captures d'écran de gains ou témoignages comme seule preuve",
+        "paiement en crypto ou par Mobile Money vers un particulier"
+      ],
+      "question_a_poser": "Quel est votre numéro d'agrément, et comment je récupère mon argent si je veux arrêter demain ?",
+      "action": "N'envoie pas d'argent : aucun placement sérieux ne garantit de gros gains rapides. Vérifie d'abord que la société est agréée.",
+      "ne_pas_faire": [
+        "investir de l'argent que tu ne peux pas perdre",
+        "faire entrer ta famille ou tes amis par parrainage",
+        "payer des frais pour « débloquer » un retrait"
+      ],
+      "verifier_aupres_de": "la liste des sociétés agréées par l'autorité des marchés financiers de l'UMOA (AMF-UMOA)"
+    },
+    {
+      "id": "usurpation_proche",
+      "nom": "quelqu'un se fait passer pour un proche",
+      "description": "Quelqu'un écrit depuis un nouveau numéro en se faisant passer pour un parent, un ami ou un chef, et demande vite de l'argent ou un code (urgence, hôpital, souci à la douane). Le code demandé sert souvent à voler ton compte WhatsApp.",
+      "indices": [
+        "« j'ai changé de numéro » ou « c'est mon nouveau numéro »",
+        "demande d'argent urgente, avec une excuse pour ne pas pouvoir appeler",
+        "demande un code reçu par SMS (pour prendre ton compte WhatsApp)",
+        "refuse l'appel vocal ou vidéo",
+        "demande d'envoyer sur le numéro de quelqu'un d'autre",
+        "façon d'écrire inhabituelle pour cette personne"
+      ],
+      "question_a_poser": "Tu peux m'appeler en vocal maintenant, juste une minute ?",
+      "action": "N'envoie rien et ne donne aucun code. Appelle ton proche sur son ancien numéro, ou vérifie avec quelqu'un de sa famille.",
+      "ne_pas_faire": [
+        "envoyer de l'argent avant d'avoir parlé à la personne",
+        "transmettre un code reçu par SMS",
+        "rappeler seulement le nouveau numéro"
+      ],
+      "verifier_aupres_de": "le proche lui-même, sur son ancien numéro, ou un membre de sa famille"
+    },
+    {
+      "id": "aucune",
+      "nom": "aucune arnaque détectée",
+      "description": "Le message ne montre aucun signe connu d'arnaque. Ce n'est pas une garantie : le classifieur le dit avec sa confiance, et le bot rappelle qu'il peut se tromper.",
+      "indices": [],
+      "signes_rassurants": [
+        "ne demande ni code, ni argent, ni papiers",
+        "ne presse pas et ne menace pas",
+        "ne contient pas de lien, ou seulement l'adresse exacte d'un site officiel connu"
+      ],
+      "question_a_poser": null,
+      "action": "Reste prudent : ne donne jamais ton code secret, même à un « agent ».",
+      "ne_pas_faire": [],
+      "verifier_aupres_de": null
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Seulement pour VIGI_FOURNISSEUR=claude. Le fournisseur compatible_openai n'a besoin de rien.
+anthropic>=2.14,<3

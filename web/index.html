@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d4f3c">
+  <title>VigiBénin : vérifie un message suspect avant d'envoyer</title>
+  <meta name="description" content="Arnaque Mobile Money, fausse bourse, faux emploi : colle le message, VigiBénin te dit si c'est une arnaque et quelle question poser. En français et en fongbé. Rien n'est enregistré.">
+  <link rel="preload" as="image" href="images/zem-calavi-800.jpg" imagesrcset="images/zem-calavi-800.jpg 800w, images/zem-calavi-1600.jpg 1600w" imagesizes="100vw">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Pictogrammes (traits simples, couleur héritée) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-fleche" viewBox="0 0 32 12"><path d="M0 6h29M24 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4l2-2ZM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-tel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-echange" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-diplome" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Z M6 11v5c3 2.5 9 2.5 12 0v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cadeau" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-courbe" viewBox="0 0 24 24"><path d="M3 20h18M4 16l5-5 4 3 7-8M15 6h5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-proche" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8.5h5M19.5 6v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-tout" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-envoi" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10 15 12 3.4 14z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="bandeau-maquette" class="bandeau-maquette" hidden>
+    Maquette : réponses fictives, le vérificateur n'est pas branché.
+  </div>
+
+  <header class="entete">
+    <div class="conteneur entete-ligne">
+      <a class="logo" href="#haut" aria-label="VigiBénin, accueil">
+        <span class="logo-pastille"><svg width="22" height="22"><use href="#i-bouclier"/></svg></span>
+        <span class="logo-nom">Vigi<b>Bénin</b></span>
+      </a>
+      <nav class="menu" aria-label="Menu principal">
+        <a href="#verifier">Vérifier</a>
+        <a href="#carte">La carte des arnaques</a>
+        <a href="#comment">Comment ça marche</a>
+        <a href="#donnees">Tes données</a>
+      </nav>
+      <a class="bouton-jaune bouton-entete" href="#verifier">Vérifier un message</a>
+    </div>
+  </header>
+
+  <main id="haut">
+    <!-- 1. Une : la photo + la carte verte -->
+    <section class="une" aria-labelledby="titre-une">
+      <picture>
+        <source media="(min-width: 800px)" srcset="images/zem-calavi-1600.jpg">
+        <img class="une-photo" src="images/zem-calavi-800.jpg" width="1600" height="1280"
+          alt="Un zémidjan et son passager sur une moto rouge, devant une maison ocre à Abomey-Calavi." fetchpriority="high">
+      </picture>
+      <div class="conteneur une-grille">
+        <div class="une-carte">
+          <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> Mobile Money, bourses, emplois, visas</p>
+          <h1 id="titre-une">Vérifie <b>avant d'envoyer</b></h1>
+          <p>Un message te demande ton code, de l'argent ou tes papiers&nbsp;? Colle-le ici. On te dit si c'est une arnaque, et quelle question poser pour la démasquer.</p>
+          <a class="bouton-jaune" href="#verifier"><svg width="26" height="10"><use href="#i-fleche"/></svg> Vérifier un message</a>
+        </div>
+      </div>
+      <div class="bord-dechire" aria-hidden="true"></div>
+    </section>
+
+    <!-- 2. Ce que tu peux faire -->
+    <section class="section" id="comment" aria-labelledby="titre-comment">
+      <div class="conteneur">
+        <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> en un message</p>
+        <h2 class="titre-section" id="titre-comment">Ce que <b>tu peux faire</b></h2>
+        <div class="cartes-trois">
+          <article class="carte-action">
+            <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Vérifier</h3>
+            <ul>
+              <li>Transfère le message suspect sur WhatsApp</li>
+              <li>Reçois un verdict 🔴 🟠 🟢</li>
+              <li>Écoute-le en fongbé</li>
+            </ul>
+            <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-loupe"/></svg></span>
+          </article>
+          <article class="carte-action">
+            <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Signaler</h3>
+            <ul>
+              <li>Un seul bouton, sans ton nom</li>
+              <li>On garde le type d'arnaque, la commune et la date</li>
+              <li>Rien d'autre</li>
+            </ul>
+            <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-signal"/></svg></span>
+          </article>
+          <article class="carte-action">
+            <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Être alerté</h3>
+            <ul>
+              <li>Choisis ta commune</li>
+              <li>Sois prévenu quand une arnaque y circule</li>
+              <li>Écris STOP pour arrêter</li>
+            </ul>
+            <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-cloche"/></svg></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Le vérificateur -->
+    <section class="section section-blanche" id="verifier" aria-labelledby="titre-verif">
+      <div class="conteneur verif-grille">
+        <div class="verif-texte">
+          <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> essaie maintenant</p>
+          <h2 class="titre-section" id="titre-verif">Le <b>vérificateur</b></h2>
+          <p class="chapo">Colle un message dans la conversation, ou touche un exemple. Les exemples sont inventés.</p>
+          <div class="tuiles" id="liste-exemples" aria-label="Exemples de messages inventés"></div>
+          <p class="note"><svg width="16" height="16"><use href="#i-cadenas"/></svg> Rien n'est enregistré : le message est analysé puis oublié. Les liens ne sont jamais ouverts.</p>
+        </div>
+
+        <div class="discussion" aria-label="Conversation avec VigiBénin">
+          <div class="discussion-barre">
+            <span class="logo-pastille petite"><svg width="18" height="18"><use href="#i-bouclier"/></svg></span>
+            <div>
+              <p class="discussion-nom">VigiBénin</p>
+              <p class="discussion-statut">vérifie les messages suspects</p>
+            </div>
+          </div>
+          <div class="mur" id="mur">
+            <ol class="fil" id="fil" aria-live="polite" aria-relevant="additions"></ol>
+          </div>
+          <form class="saisie" id="form-verif" novalidate>
+            <label for="texte" class="visuellement-cache">Colle un message suspect</label>
+            <textarea id="texte" name="texte" rows="1" maxlength="2000" required placeholder="Colle le message suspect ici"></textarea>
+            <button type="submit" id="bouton-verif" class="bouton-envoi" aria-label="Vérifier le message">
+              <svg width="22" height="22"><use href="#i-envoi"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Photo + bloc vert -->
+    <section class="partage" aria-labelledby="titre-partage">
+      <img class="partage-photo" src="images/zem-porto-novo.jpg" width="1000" height="667" loading="lazy"
+        alt="Un conducteur de zémidjan en chemise bleue et son passager souriant, dans une rue de Porto-Novo.">
+      <div class="partage-bloc">
+        <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> pourquoi signaler</p>
+        <h2 class="titre-section titre-clair" id="titre-partage">La première victime <b>protège les suivantes</b></h2>
+        <p>Quand une même arnaque est signalée plusieurs fois dans une commune, tous les abonnés de cette commune reçoivent une alerte avec la question à poser.</p>
+        <a class="bouton-jaune" href="#carte"><svg width="26" height="10"><use href="#i-fleche"/></svg> Voir la carte</a>
+      </div>
+    </section>
+
+    <!-- 5. Cartographie -->
+    <section class="section" id="carte" aria-labelledby="titre-carte">
+      <div class="conteneur carte-grille">
+        <div class="carte-texte">
+          <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> localiser les arnaques</p>
+          <h2 class="titre-section" id="titre-carte">La <b>carte</b> des arnaques</h2>
+          <p class="chapo">Les signalements des 7 derniers jours, commune par commune. Choisis un type d'arnaque.</p>
+          <div class="filtres" id="filtres" role="group" aria-label="Type d'arnaque"></div>
+          <p class="note note-fictif"><span class="etiquette">Chiffres inventés</span> pour la démo. Aucun vrai signalement n'est affiché.</p>
+        </div>
+        <figure class="carte-figure">
+          <div class="carte-zoom">
+            <p class="encart-titre">Zoom sur le sud</p>
+            <div class="carte-encart" id="carte-encart" role="group" aria-label="Zoom sur les communes du sud"></div>
+          </div>
+          <div class="carte-benin" id="carte-benin" role="group" aria-label="Carte du Bénin par commune"></div>
+          <div class="carte-detail">
+            <figcaption class="carte-info" id="carte-info" aria-live="polite">Touche une commune pour voir le détail.</figcaption>
+            <div class="legende" id="legende" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6. Tes données (l'Amazone, gardienne) -->
+    <section class="partage partage-inverse" id="donnees" aria-labelledby="titre-donnees">
+      <img class="partage-photo" src="images/amazone.jpg" width="800" height="1067" loading="lazy"
+        alt="Le monument de l'Amazone à Cotonou, statue géante d'une guerrière du Danxomè.">
+      <div class="partage-bloc">
+        <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> en toute confiance</p>
+        <h2 class="titre-section titre-clair" id="titre-donnees">Tes données <b>restent à toi</b></h2>
+        <ul class="liste-claire">
+          <li>Ton message est lu, puis oublié.</li>
+          <li>Ton numéro n'est pas gardé.</li>
+          <li>Un signalement, c'est le type d'arnaque, la commune et la date.</li>
+          <li>Les liens ne sont jamais ouverts.</li>
+        </ul>
+        <p class="limite-claire">VigiBénin peut se tromper. En cas de doute, n'envoie rien et appelle ton opérateur au numéro officiel. Il ne rembourse pas et ne comprend pas encore le fongbé parlé.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied-grille">
+      <div class="pied-marque">
+        <a class="logo" href="#haut"><span class="logo-pastille"><svg width="22" height="22"><use href="#i-bouclier"/></svg></span><span class="logo-nom">Vigi<b>Bénin</b></span></a>
+        <p>Vérifier, signaler, alerter, en fongbé et en français.<br>Projet SafeSpace Hacks 2026.</p>
+      </div>
+      <div class="credits" id="credits">
+        <h2>Crédits</h2>
+        <p>Photos (Wikimedia Commons, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, réduites) :
+          <a href="https://commons.wikimedia.org/wiki/File:Z%C3%A9midjan_Abomey_Calavi.jpg">Zémidjan Abomey Calavi</a> et
+          <a href="https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg">Zemidjan Porto Novo</a> par Oloudare king ;
+          <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg">Monument de l'Amazone au Benin</a> par Alfrednadjere.</p>
+        <p>Carte : <a href="https://www.geoboundaries.org">geoBoundaries</a> (Map Maker Ltd., Stanford Earthworks), domaine public, tracés simplifiés.</p>
+      </div>
+    </div>
+    <div class="pied-bande">
+      <nav class="conteneur" aria-label="Liens du pied de page">
+        <a href="#haut">Accueil</a>
+        <a href="#verifier">Vérifier</a>
+        <a href="#carte">Carte</a>
+        <a href="#donnees">Confidentialité</a>
+        <a href="#credits">Crédits</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
