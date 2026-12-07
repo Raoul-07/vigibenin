@@ -62,6 +62,18 @@ class TestApi(unittest.TestCase):
                  for i in range(2)]
         self.assertEqual(codes, [200, 429])
 
+    def test_ip_lue_dans_l_entete_de_l_hebergeur(self):
+        c = config(limite_par_minute=1, derriere_proxy=True)
+        c.entetes_ip = ["cf-connecting-ip", "true-client-ip"]
+        client = TestClient(creer_app(construire(c, verificateur=lambda t: dict(VERDICT))))
+        # Le dernier élément de X-Forwarded-For est le proxy, commun à tous : il ne compte plus.
+        proxy = {"X-Forwarded-For": "10.0.0.1, 198.51.100.9"}
+        envoi = lambda ip, entete="CF-Connecting-IP": client.post(
+            "/api/analyser", json={"texte": "ok"}, headers={**proxy, entete: ip}).status_code
+        self.assertEqual([envoi("203.0.113.1"), envoi("203.0.113.1")], [200, 429])
+        self.assertEqual(envoi("203.0.113.2"), 200)  # un autre visiteur n'est pas bloqué
+        self.assertEqual(envoi("203.0.113.3", "True-Client-IP"), 200)  # en-tête de repli
+
     def test_signalements_et_page(self):
         self.service.donnees.signaler("whatsapp", "1", "faux_gain", "cotonou")
         r = self.client.get("/api/signalements")

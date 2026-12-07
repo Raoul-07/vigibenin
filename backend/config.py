@@ -60,6 +60,9 @@ class Config:
     delai_total: float = 9.0           # au-delà, mode dégradé : le verdict doit partir en < 10 s
     limite_par_minute: int = 10        # requêtes /api/analyser par IP
     derriere_proxy: bool = False       # lire l'IP dans X-Forwarded-For (hébergeur avec proxy)
+    # En-têtes posés par le proxy de l'hébergeur, qu'un client ne peut pas falsifier, du plus
+    # fiable au moins fiable. Sur Render (derrière Cloudflare) : cf-connecting-ip,true-client-ip.
+    entetes_ip: list[str] = field(default_factory=list)
     url_publique: str = ""             # https://… : pour les liens audio envoyés sur WhatsApp
 
     # WhatsApp Cloud API (#6)
@@ -92,6 +95,7 @@ class Config:
             delai_total=float(_env("VIGI_DELAI_TOTAL", "9")),
             limite_par_minute=int(_env("VIGI_LIMITE_PAR_MINUTE", "10")),
             derriere_proxy=_env("VIGI_DERRIERE_PROXY") in ("1", "oui", "true"),
+            entetes_ip=[e.strip().lower() for e in _env("VIGI_ENTETE_IP").split(",") if e.strip()],
             url_publique=(_env("VIGI_URL_PUBLIQUE") or _env("RENDER_EXTERNAL_URL")).rstrip("/"),
             wa_jeton=_env("WA_JETON"),
             wa_id_numero=_env("WA_ID_NUMERO"),
