@@ -26,6 +26,7 @@
       <symbol id="i-proche" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8.5h5M19.5 6v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-tout" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
       <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-combine" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" fill="currentColor"/></symbol>
       <symbol id="i-envoi" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10 15 12 3.4 14z" fill="currentColor"/></symbol>
     </defs>
   </svg>
@@ -43,6 +44,7 @@
       <nav class="menu" aria-label="Menu principal">
         <a href="#verifier">Vérifier</a>
         <a href="#carte">La carte des arnaques</a>
+        <a href="#vision">Demain</a>
         <a href="#comment">Comment ça marche</a>
         <a href="#donnees">Tes données</a>
       </nav>
@@ -151,7 +153,58 @@
       </div>
     </section>
 
-    <!-- 5. Cartographie -->
+    <!-- 5. La vision : le « coupe-circuit » de l'opérateur (#43, docs/vision-et-recherche.md, section 3).
+         Maquette : aucun appel réseau, code USSD, numéros et montants fictifs, aucun nom d'opérateur. -->
+    <section class="section section-blanche" id="vision" aria-labelledby="titre-vision">
+      <div class="conteneur vision-grille">
+        <div class="vision-texte">
+          <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> la vision</p>
+          <h2 class="titre-section" id="titre-vision">Demain : <b>même sans smartphone</b></h2>
+          <p class="chapo">L'escroc t'appelle et te fait taper un code Mobile Money. Pendant l'appel, ton opérateur met une <strong>pause avant le code secret</strong>, et te dit dans ta langue la question qui démasque l'escroc.</p>
+          <ul class="vision-points">
+            <li><strong>Seulement des métadonnées.</strong> L'opérateur voit qu'un appel avec un numéro inconnu est en cours et qu'un transfert part vers un nouveau destinataire. Il n'écoute jamais l'appel.</li>
+            <li><strong>Tous les téléphones.</strong> Le menu USSD existe déjà sur les téléphones à touches, même sans internet.</li>
+            <li><strong>Les voisins protègent les voisins.</strong> Aujourd'hui, un signalement VigiBénin ne garde que le type d'arnaque, la commune et la date. Demain, avec l'opérateur, les numéros signalés par plusieurs personnes deviendraient une liste de numéros à risque.</li>
+          </ul>
+          <p class="note note-fictif"><span class="etiquette">Maquette</span> Démonstration de la vision, pas un vrai service opérateur. Le code, les numéros et les montants sont fictifs.</p>
+        </div>
+
+        <figure class="ussd" id="ussd">
+          <p class="ussd-mention"><span class="etiquette">Maquette</span> pas un vrai service opérateur</p>
+          <div class="telephone" id="telephone" role="group" aria-label="Téléphone à touches (maquette)">
+            <span class="telephone-hp" aria-hidden="true"></span>
+            <div class="ecran" id="ussd-ecran" tabindex="0" aria-describedby="ussd-consigne">
+              <p class="ecran-appel"><span aria-hidden="true">📞</span> Appel en cours<br><span class="ecran-numero">+229 01 00 00 00 00</span> <span class="ecran-duree" id="ussd-duree" aria-hidden="true">01:12</span></p>
+              <p class="ecran-texte" id="ussd-texte" aria-live="polite" aria-atomic="true"></p>
+              <p class="ecran-compte" id="ussd-compte" aria-hidden="true" hidden></p>
+              <p class="ecran-saisie" id="ussd-saisie" aria-label="Saisie"></p>
+            </div>
+            <div class="touches-nav">
+              <button type="button" class="touche touche-verte" data-touche="ok" aria-label="Touche verte : envoyer"><svg width="22" height="22" aria-hidden="true"><use href="#i-combine"/></svg></button>
+              <button type="button" class="touche touche-rouge" data-touche="effacer" aria-label="Touche rouge : effacer"><span aria-hidden="true">C</span></button>
+            </div>
+            <div class="clavier" id="ussd-clavier" role="group" aria-label="Clavier">
+              <button type="button" class="touche" data-touche="1">1<small aria-hidden="true">&nbsp;</small></button>
+              <button type="button" class="touche" data-touche="2">2<small aria-hidden="true">abc</small></button>
+              <button type="button" class="touche" data-touche="3">3<small aria-hidden="true">def</small></button>
+              <button type="button" class="touche" data-touche="4">4<small aria-hidden="true">ghi</small></button>
+              <button type="button" class="touche" data-touche="5">5<small aria-hidden="true">jkl</small></button>
+              <button type="button" class="touche" data-touche="6">6<small aria-hidden="true">mno</small></button>
+              <button type="button" class="touche" data-touche="7">7<small aria-hidden="true">pqrs</small></button>
+              <button type="button" class="touche" data-touche="8">8<small aria-hidden="true">tuv</small></button>
+              <button type="button" class="touche" data-touche="9">9<small aria-hidden="true">wxyz</small></button>
+              <button type="button" class="touche" data-touche="*" aria-label="Étoile">*<small aria-hidden="true">&nbsp;</small></button>
+              <button type="button" class="touche" data-touche="0">0<small aria-hidden="true">+</small></button>
+              <button type="button" class="touche" data-touche="#" aria-label="Dièse">#<small aria-hidden="true">&nbsp;</small></button>
+            </div>
+          </div>
+          <figcaption class="ussd-consigne" id="ussd-consigne" aria-live="polite"></figcaption>
+          <button type="button" class="ussd-rejouer" id="ussd-rejouer">↺ Recommencer</button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6. Cartographie -->
     <section class="section" id="carte" aria-labelledby="titre-carte">
       <div class="conteneur carte-grille">
         <div class="carte-texte">
@@ -175,7 +228,7 @@
       </div>
     </section>
 
-    <!-- 6. Tes données (l'Amazone, gardienne) -->
+    <!-- 7. Tes données (l'Amazone, gardienne) -->
     <section class="partage partage-inverse" id="donnees" aria-labelledby="titre-donnees">
       <img class="partage-photo" src="images/amazone.jpg" width="800" height="1067" loading="lazy"
         alt="Le monument de l'Amazone à Cotonou, statue géante d'une guerrière du Danxomè.">
@@ -213,6 +266,7 @@
         <a href="#haut">Accueil</a>
         <a href="#verifier">Vérifier</a>
         <a href="#carte">Carte</a>
+        <a href="#vision">Demain : la maquette</a>
         <a href="#donnees">Confidentialité</a>
         <a href="#credits">Crédits</a>
       </nav>
@@ -220,5 +274,6 @@
   </footer>
 
   <script src="app.js"></script>
+  <script src="ussd.js"></script>
 </body>
 </html>
