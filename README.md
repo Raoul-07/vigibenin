@@ -3,7 +3,7 @@
 > Vérifier, signaler, alerter, en fongbé et en français.
 > *Nom provisoire. Projet pour SafeSpace Hacks 2026 (Devpost).*
 
-Un assistant de messagerie (Telegram pour la démo, WhatsApp visé) et une page web qui aident chacun à **vérifier** un message suspect (arnaque Mobile Money, fausse offre de bourse, d'emploi ou de visa), à **signaler** une arnaque de façon anonyme, et qui **alertent** les habitants d'une commune quand une arnaque y circule. Chaque verdict donne **la question à poser** pour démasquer l'escroc. Réponses écrites en français ; audios en fongbé en préparation (#17).
+Un assistant de messagerie (WhatsApp visé, Telegram prêt ; simulateur pour la démo) et une page web qui aident chacun à **vérifier** un message suspect (arnaque Mobile Money, fausse offre de bourse, d'emploi ou de visa), à **signaler** une arnaque de façon anonyme, et qui **alertent** les habitants d'une commune quand une arnaque y circule. Chaque verdict donne **la question à poser** pour démasquer l'escroc. Réponses écrites en français ; audios en fongbé en préparation (#17).
 
 ## Statut
 
@@ -12,7 +12,8 @@ Prototype fonctionnel : vérificateur (page web et bot), mode dégradé sans IA,
 **En ligne : https://vigibenin.onrender.com** (hébergement gratuit Render : le premier chargement après 15 min sans visite peut prendre environ 1 min).
 
 - **Limite Devpost :** mercredi 9 décembre 2026, 23 h (heure du Bénin). **Gel du code :** mardi 8 à midi. Voir [DECISIONS.md](DECISIONS.md) et #37.
-- **Pas encore fait :** bot Telegram en ligne (jeton manquant, #23), audios en fongbé (#17), configuration WhatsApp chez Meta (#6).
+- **Démo :** la page web en ligne pour essayer le vérificateur ; le bot complet (signalement, alerte, STOP) se joue sans compte avec `.venv/bin/python -m backend.simulateur`.
+- **Pas encore fait :** bot sur un vrai compte Telegram ou WhatsApp (#23, #6), audios en fongbé (#17).
 
 ## Résultats de l'IA
 
