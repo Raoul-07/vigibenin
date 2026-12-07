@@ -28,6 +28,20 @@ Sans `VIGI_SEL` ni `VIGI_CLE_CHIFFREMENT`, la vérification marche, mais pas les
 
 Tests (sans réseau ni clé) : `.venv/bin/python -m unittest discover -s backend -t .`
 
+## Tester le bot sans compte Telegram ni Meta
+
+**Simulateur** : le bot complet dans le terminal (même moteur, mêmes textes, mêmes boutons). Base en mémoire, rien n'est écrit. IA de `.env` si elle est configurée, sinon mode dégradé.
+
+```bash
+.venv/bin/python -m backend.simulateur
+```
+
+Taper le numéro d'un bouton pour appuyer dessus ; `/personne 2` pour changer de téléphone. Scénario de démo : la personne 1 écrit `alertes` et choisit Cotonou ; les personnes 2 et 3 collent la même arnaque, appuient sur « Signaler » puis Cotonou ; l'alerte s'affiche sur le téléphone de la personne 1 ; elle écrit `STOP`.
+
+**De bout en bout** : `backend/tests/test_bout_en_bout.py` lance le vrai serveur, lui envoie de vrais webhooks Telegram et WhatsApp (secret et signature compris) et fait répondre le bot à de fausses API Telegram et Meta. Celles-ci refusent ce que les vraies refusent (HTML Telegram mal formé, `callback_data` > 64 octets, bouton > 20 caractères, liste > 10 lignes…). Le scénario de démo y passe en entier sur les deux canaux, y compris l'alerte par modèle Meta hors de la fenêtre de 24 h.
+
+Ce que ces tests ne prouvent pas : que les vrais serveurs de Telegram et Meta acceptent nos messages au premier essai. Il faudra un essai avec un vrai jeton avant la démo.
+
 ## Routes
 
 | Route | Rôle |

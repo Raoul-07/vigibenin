@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .canaux.telegram import Telegram
 from .canaux.whatsapp import WhatsApp
-from .config import RACINE, Config
+from .config import RACINE, Config, ia_configuree
 from .conversation import Conversation, Evenement, LimiteDebit, Reponse
 from .donnees import Donnees
 from .textes import texte
@@ -87,6 +87,8 @@ def construire(config: Config | None = None, verificateur=None) -> Service:
     else:
         donnees = Donnees(config.base, config.sel, config.cle_chiffrement)
     journal.info("canaux actifs : %s", ", ".join(config.canaux) or "aucun (page web seulement)")
+    if not ia_configuree():
+        journal.warning("aucune IA configurée dans .env : toutes les vérifications passent en mode dégradé")
     return Service(config, donnees, verificateur)
 
 

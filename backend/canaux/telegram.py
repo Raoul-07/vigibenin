@@ -38,7 +38,7 @@ class Telegram:
 
     def __init__(self, config: Config):
         self.config = config
-        self.url = f"https://api.telegram.org/bot{config.tg_jeton}/"
+        self.url = f"{config.tg_api_url}/bot{config.tg_jeton}/"
 
     # ---------- Réception ----------
 
