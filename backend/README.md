@@ -82,12 +82,24 @@ En local, il faut une URL HTTPS publique : `cloudflared tunnel --url http://loca
 
 ## Brancher Telegram (#23)
 
-1. Créer le bot avec @BotFather et mettre son jeton dans `TG_JETON`.
+1. Créer le bot avec @BotFather (`/newbot`) et mettre son jeton dans `TG_JETON` (dans `.env`, ou dans Render > Environment).
 2. En local, sans URL publique : `.venv/bin/python -m backend.canaux.telegram` (interrogation).
-3. En production :
-   `curl "https://api.telegram.org/bot$TG_JETON/setWebhook" -d url=https://<serveur>/webhook/telegram -d secret_token=$TG_SECRET`
+3. En production, rien à faire : au démarrage, le serveur déclare lui-même son webhook à Telegram (`setWebhook`), avec l'URL publique (`VIGI_URL_PUBLIQUE`, ou `RENDER_EXTERNAL_URL` sur Render) et un jeton secret dérivé de `TG_SECRET`. Le journal affiche « webhook Telegram déclaré : True ».
 
-## Déployer (#18)
+## Déployer sur Render (#18)
 
-L'image Docker contient le back et la page : `docker build -t vigibenin . && docker run -p 8000:8000 --env-file .env -v vigi-donnees:/donnees vigibenin`.
-Tout hébergeur qui accepte un Dockerfile et donne une URL HTTPS convient. Il faut un **disque persistant** monté sur `/donnees`, sinon les signalements et les abonnements sont perdus à chaque redéploiement.
+Le fichier [render.yaml](../render.yaml) décrit le service : image Docker, offre gratuite, région Francfort, redéploiement à chaque fusion sur `main`, contrôle de santé sur `/api/sante`. Render génère lui-même le sel, la clé de chiffrement et les secrets : personne ne les voit.
+
+1. https://dashboard.render.com : se connecter **avec GitHub**, autoriser l'accès au dépôt `vigibenin`.
+2. **New > Blueprint**, choisir le dépôt : Render lit `render.yaml`.
+3. Render demande les deux valeurs marquées `sync: false` :
+   - `VIGI_API_CLE` : la clé Groq (sinon le vérificateur marche en mode dégradé) ;
+   - `TG_JETON` : le jeton @BotFather (peut rester vide et être ajouté plus tard dans *Environment* ; le service redémarre et déclare le webhook).
+4. **Apply**. Le premier déploiement prend quelques minutes. L'URL est de la forme `https://vigibenin-xxxx.onrender.com`.
+5. Vérifier : `curl https://<url>/api/sante` doit répondre `{"ok":true,…}`, et la page doit s'ouvrir à l'adresse racine.
+
+**Limites de l'offre gratuite** (à dire dans le pitch si on la garde) :
+- Le service s'endort après 15 minutes sans visite ; le visiteur suivant attend environ une minute. Le workflow [.github/workflows/reveil.yml](../.github/workflows/reveil.yml) l'appelle toutes les 10 minutes : il s'active quand on crée la variable de dépôt `URL_PUBLIQUE` (*Settings > Secrets and variables > Actions > Variables*). Sur un dépôt **privé**, chaque appel compte une minute d'Actions (environ 4 300 par mois, pour 2 000 gratuites) : rendre le dépôt public à la soumission, ou ne l'activer que pendant le jugement.
+- Pas de disque : les signalements et abonnements sont effacés à chaque redéploiement ou redémarrage. Pour les garder, passer à une offre payante avec un disque monté sur `/donnees`.
+
+**Autre hébergeur** : l'image Docker contient le back et la page : `docker build -t vigibenin . && docker run -p 8000:8000 --env-file .env -v vigi-donnees:/donnees vigibenin`. Il faut une URL HTTPS et, pour garder les données, un disque persistant monté sur `/donnees`.

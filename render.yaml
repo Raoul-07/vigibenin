@@ -1,0 +1,39 @@
+# Hébergement sur Render (#18) : dashboard.render.com > New > Blueprint > ce dépôt.
+# Render construit le Dockerfile, sert le tout en HTTPS et redéploie à chaque fusion sur main.
+# Les secrets ne sont pas ici : Render les génère (generateValue) ou les demande (sync: false).
+services:
+  - type: web
+    name: vigibenin
+    runtime: docker
+    plan: free
+    region: frankfurt          # la plus proche du Bénin parmi les régions Render
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/sante
+    envVars:
+      # IA de la démo (DECISIONS.md, 6 déc.) : Groq, offre gratuite
+      - key: VIGI_FOURNISSEUR
+        value: compatible_openai
+      - key: VIGI_API_URL
+        value: https://api.groq.com/openai/v1
+      - key: VIGI_MODELE
+        value: openai/gpt-oss-120b
+      - key: VIGI_API_CLE
+        sync: false            # clé Groq, à coller dans Render
+      # Signalements et alertes : secrets générés par Render, jamais vus par personne
+      - key: VIGI_SEL
+        generateValue: true
+      - key: VIGI_CLE_CHIFFREMENT
+        generateValue: true
+      - key: VIGI_DERRIERE_PROXY
+        value: "1"
+      - key: VIGI_SEUIL_ALERTE
+        value: "2"
+      # Telegram (#23)
+      - key: TG_JETON
+        sync: false            # jeton @BotFather, à coller quand on l'a
+      - key: TG_SECRET
+        generateValue: true
+      # WhatsApp (#6) : laissé vide tant que l'app Meta n'existe pas
+      - key: WA_JETON_VERIFICATION
+        generateValue: true

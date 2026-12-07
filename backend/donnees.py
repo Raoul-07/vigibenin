@@ -15,6 +15,7 @@ Le numéro n'est jamais écrit en clair, ni ici ni dans les journaux.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import sqlite3
@@ -51,6 +52,17 @@ CREATE TABLE IF NOT EXISTS alertes_envoyees (
 """
 
 
+def fernet(cle: str) -> Fernet:
+    """Clé Fernet (python3 -m backend.cles), ou n'importe quel secret long dont on dérive
+    une clé Fernet (cas des valeurs générées par l'hébergeur)."""
+    try:
+        return Fernet(cle.encode())
+    except ValueError:
+        if len(cle) < 32:
+            raise ValueError("VIGI_CLE_CHIFFREMENT trop courte") from None
+        return Fernet(base64.urlsafe_b64encode(hashlib.sha256(cle.encode()).digest()))
+
+
 def maintenant() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -65,7 +77,7 @@ class Donnees:
         if len(sel) < 16:
             raise ValueError("VIGI_SEL manquant ou trop court")
         self._sel = sel.encode()
-        self._fernet = Fernet(cle_chiffrement.encode())
+        self._fernet = fernet(cle_chiffrement)
         if str(chemin) != ":memory:":
             Path(chemin).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(str(chemin), check_same_thread=False, isolation_level=None)

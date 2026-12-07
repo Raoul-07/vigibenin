@@ -18,6 +18,7 @@ import json
 import logging
 import threading
 from collections import OrderedDict
+from contextlib import asynccontextmanager
 
 from fastapi import BackgroundTasks, FastAPI, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
@@ -105,7 +106,15 @@ def _ip(requete: Request, config: Config) -> str:
 def creer_app(service: Service | None = None) -> FastAPI:
     service = service or construire()
     config = service.config
-    app = FastAPI(title="VigiBénin", docs_url=None, redoc_url=None, openapi_url=None)
+
+    @asynccontextmanager
+    async def cycle_de_vie(_app):
+        # En production (URL publique connue), Telegram apprend seul où envoyer les messages.
+        if "telegram" in service.canaux and config.url_publique:
+            threading.Thread(target=service.canaux["telegram"].declarer_webhook, daemon=True).start()
+        yield
+
+    app = FastAPI(title="VigiBénin", docs_url=None, redoc_url=None, openapi_url=None, lifespan=cycle_de_vie)
     debit_web = LimiteDebit(config.limite_par_minute)
 
     @app.middleware("http")

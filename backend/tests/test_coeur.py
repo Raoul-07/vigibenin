@@ -122,6 +122,13 @@ class TestDonnees(unittest.TestCase):
             self.assertNotIn("22997123456", brut)
             self.assertNotIn("97123456", brut)
 
+    def test_cle_generee_par_l_hebergeur(self):
+        d = Donnees(":memory:", "sel-de-test-assez-long", "U2VjcmV0R2VuZXJlUGFyUmVuZGVyUXVpTmVzdFBhc0Zlcm5ldA+/=")
+        d.abonner("telegram", "42", "cotonou")
+        self.assertEqual(d.abonnes("cotonou"), [("telegram", "42")])
+        with self.assertRaises(ValueError):
+            Donnees(":memory:", "sel-de-test-assez-long", "trop-court")
+
     def test_stop_efface(self):
         d = nouvelles_donnees()
         d.abonner("whatsapp", "1", "cotonou")

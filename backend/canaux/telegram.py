@@ -11,6 +11,7 @@ Variables (.env) : TG_JETON, TG_SECRET.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import logging
@@ -42,9 +43,33 @@ class Telegram:
 
     # ---------- Réception ----------
 
+    @property
+    def jeton_webhook(self) -> str:
+        """Jeton envoyé par Telegram dans X-Telegram-Bot-Api-Secret-Token. Dérivé de TG_SECRET :
+        Telegram n'accepte que A-Z, a-z, 0-9, _ et -, et TG_SECRET peut contenir d'autres signes."""
+        return hashlib.sha256(self.config.tg_secret.encode()).hexdigest() if self.config.tg_secret else ""
+
     def verifier_secret(self, entete: str | None) -> bool:
-        attendu = self.config.tg_secret
+        attendu = self.jeton_webhook
         return bool(attendu) and bool(entete) and secrets.compare_digest(entete, attendu)
+
+    def declarer_webhook(self) -> bool:
+        """Dit à Telegram où envoyer les messages : URL publique + jeton secret.
+        Appelé au démarrage du serveur quand l'URL publique est connue."""
+        if not (self.config.url_publique and self.config.tg_secret):
+            return False
+        try:
+            r = self._appeler("setWebhook", {
+                "url": f"{self.config.url_publique}/webhook/telegram",
+                "secret_token": self.jeton_webhook,
+                "allowed_updates": ["message", "callback_query"],
+                "drop_pending_updates": False,
+            })
+        except (RuntimeError, urllib.error.URLError, TimeoutError) as e:
+            journal.error("webhook Telegram non déclaré : %s", e)
+            return False
+        journal.info("webhook Telegram déclaré : %s", bool(r.get("ok")))
+        return bool(r.get("ok"))
 
     def lire(self, maj: dict) -> list[tuple[str, Evenement]]:
         """Une mise à jour Telegram -> (identifiant, Evenement). Seulement les conversations privées."""
