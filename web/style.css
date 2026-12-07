@@ -159,9 +159,11 @@ button { font: inherit; cursor: pointer; }
 .bouton-entete { margin-left: auto; min-height: 42px; padding: .5rem .9rem; font-size: .78rem; white-space: nowrap; box-shadow: none; }
 .bouton-entete:hover { box-shadow: none; transform: none; background: var(--jaune-fonce); }
 
-@media (min-width: 900px) {
-  .menu { display: flex; gap: 1.75rem; margin-left: auto; }
+/* Menu complet seulement s'il tient sur une ligne (5 liens + bouton) ; sinon le bouton suffit. */
+@media (min-width: 1100px) {
+  .menu { display: flex; gap: 1.5rem; margin-left: auto; }
   .menu a {
+    white-space: nowrap;
     color: var(--encre);
     text-decoration: none;
     font-family: var(--titre);
@@ -415,7 +417,7 @@ button { font: inherit; cursor: pointer; }
   .verif-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 3.5rem; align-items: center; }
 }
 
-/* 4 et 6. Photo + bloc vert */
+/* 4 et 7. Photo + bloc vert */
 .partage { display: grid; background: var(--vert); color: var(--blanc); }
 .partage-photo { width: 100%; height: 16rem; object-fit: cover; }
 .partage-bloc { padding: 2.25rem 1.25rem 2.75rem; }
@@ -438,7 +440,119 @@ button { font: inherit; cursor: pointer; }
   .partage-inverse .partage-photo { order: 2; }
 }
 
-/* 5. Cartographie */
+/* 5. La vision : maquette USSD (#43) */
+.vision-grille { display: grid; gap: 2.25rem; }
+.vision-points { margin: 0; padding: 0; list-style: none; max-width: 36rem; }
+.vision-points li { position: relative; padding: .55rem 0 .55rem 1.6rem; border-top: 1px solid #e1e9e4; }
+.vision-points li::before {
+  content: "";
+  position: absolute; left: 0; top: 1.05rem;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--jaune);
+  box-shadow: 0 0 0 2px var(--vert);
+}
+.vision-points strong { color: var(--vert); }
+
+.ussd { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+.ussd-mention { margin: 0; display: flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 700; color: var(--encre-douce); }
+
+/* Un téléphone à touches générique : pas de marque, pas de logo. */
+.telephone {
+  width: min(100%, 15.5rem);
+  padding: 1rem .95rem 1.2rem;
+  border-radius: 2rem 2rem 2.4rem 2.4rem;
+  background: linear-gradient(160deg, #3a413d, #232825 70%);
+  box-shadow: var(--ombre), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px #151916;
+}
+.telephone-hp { display: block; width: 3.2rem; height: .35rem; margin: 0 auto .8rem; border-radius: 1rem; background: #121513; }
+
+.ecran {
+  height: 13.5rem;
+  padding: .5rem .6rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-radius: 6px;
+  background: #b7c79c;
+  box-shadow: inset 0 0 0 2px #121513, inset 0 3px 8px rgba(0,0,0,.25);
+  color: #1b2614;
+  font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  font-size: .8rem;
+  line-height: 1.3;
+}
+.ecran:focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; }
+.ecran p { margin: 0; }
+.ecran-appel { padding-bottom: .3rem; margin-bottom: .4rem !important; border-bottom: 1px dashed #5d6e48; font-size: .72rem; }
+.ecran-numero { font-weight: 700; }
+.ecran-duree { float: right; }
+.ecran-texte { white-space: pre-wrap; }
+.ecran[data-etape="pause"] .ecran-texte, .ecran[data-etape="audio"] .ecran-texte { font-weight: 700; }
+.ecran-compte { margin-top: .4rem !important; font-size: 1.6rem; font-weight: 700; text-align: center; }
+.ecran-saisie {
+  min-height: 1.4em;
+  margin-top: .3rem !important;
+  padding: .05rem .25rem;
+  border-bottom: 2px solid #1b2614;
+  overflow-wrap: anywhere;
+}
+.ecran-saisie.ecran-grand { margin-top: 2.2rem !important; border: 0; text-align: right; font-size: 1.5rem; }
+.ecran-saisie::after { content: "▌"; opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  .ecran-saisie::after { animation: curseur 1s steps(1) infinite; }
+  @keyframes curseur { 50% { opacity: 0; } }
+}
+
+.touches-nav { display: flex; justify-content: space-between; margin: .85rem .2rem .6rem; }
+.clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem; }
+.touche {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: .9rem;
+  background: #4a524d;
+  box-shadow: 0 2px 0 #151916, inset 0 1px 0 rgba(255,255,255,.12);
+  color: #f2f5f0;
+  font-family: var(--titre);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.touche small { font-size: .58rem; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: #b9c3bc; }
+.touche:hover { background: #59625c; }
+.touche:active, .touche.appuyee { transform: translateY(2px); box-shadow: 0 0 0 #151916; background: #636c66; }
+.touche:focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+.touche-verte, .touche-rouge { width: 4.2rem; min-height: 2.4rem; border-radius: 1.2rem; }
+.touche-verte { background: #2f8a4f; }
+.touche-verte:hover { background: #379a5a; }
+.touche-rouge { background: #b8342c; font-size: 1rem; }
+.touche-rouge:hover { background: #c9433a; }
+
+.ussd-consigne {
+  width: min(100%, 24rem);
+  min-height: 4.6rem;
+  margin: 0;
+  padding: .7rem .9rem;
+  border-left: 4px solid var(--jaune-fonce);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  font-size: .92rem;
+}
+.ussd-consigne strong { color: var(--vert); }
+.ussd-rejouer {
+  min-height: 44px;
+  padding: .4rem 1.1rem;
+  border: 1.5px solid var(--vert);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  color: var(--vert);
+  font-weight: 700;
+}
+.ussd-rejouer:hover { background: var(--menthe-pale); }
+
+@media (min-width: 900px) {
+  .vision-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 3.5rem; align-items: center; }
+}
+
+/* 6. Cartographie */
 .carte-grille { display: grid; gap: 2rem; }
 .filtres { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: .5rem; }
 .filtre {

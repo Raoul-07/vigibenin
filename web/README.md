@@ -42,6 +42,16 @@ La page reprend la structure d'un site de service public (référence choisie pa
 - **Images légères** : sur téléphone, la photo de la une fait 78 Ko. La carte (`donnees/communes.json`) fait 35 Ko.
 - Entrée insère un retour à la ligne, parce que les messages collés en ont souvent. Pour envoyer : le bouton ➤, ou Ctrl/Cmd + Entrée.
 
+## Maquette « coupe-circuit » de l'opérateur (#43)
+
+La section `#vision` (« Demain : même sans smartphone ») montre la vision décrite dans [docs/vision-et-recherche.md](../docs/vision-et-recherche.md), section 3. Le code est dans `ussd.js`, à part de `app.js` : la maquette marche même si le vérificateur ne charge pas.
+
+- **Scénario :** appel en cours avec un numéro inconnu, code de menu `*000#`, *1. Transfert*, destinataire et montant dictés par l'escroc, puis la **pause avant le code secret** : *1. Écouter l'alerte en fon*, *2. Annuler*, *3. Continuer dans 30 s*.
+- **C'est une maquette, et la page le dit** (étiquette jaune à côté du téléphone et sous le texte). Le code `*000#`, le numéro `+229 01 00 00 00 00` et le montant sont **fictifs**. Aucun nom ni logo d'opérateur.
+- **Aucun appel réseau**, sauf l'audio `/audio/alerte_ussd.ogg` (#17) quand on choisit 1. S'il n'existe pas encore, l'écran affiche la question à poser (tirée de `data/taxonomie.json`, `faux_agent_momo`).
+- **Clavier :** Tab jusqu'aux touches (Entrée les active), ou focus sur l'écran puis `0-9`, `*`, `#`, Entrée (touche verte), Retour arrière (touche rouge). L'écran est lu par les lecteurs d'écran ; le compte à rebours et la durée de l'appel ne le sont pas, pour ne pas parler chaque seconde.
+- `prefers-reduced-motion` : le curseur ne clignote pas.
+
 ## Sources et licences
 
 | Fichier | Source | Licence |
