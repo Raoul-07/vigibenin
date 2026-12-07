@@ -33,6 +33,13 @@ def charger_env(chemin: Path = RACINE / ".env") -> None:
         os.environ.setdefault(cle, valeur)
 
 
+def ia_configuree() -> bool:
+    """Vrai si une IA est configurée (voir ia/fournisseurs.py) ; sinon tout passe en mode dégradé."""
+    if _env("VIGI_FOURNISSEUR", "claude") == "claude":
+        return bool(_env("ANTHROPIC_API_KEY") or _env("ANTHROPIC_AUTH_TOKEN"))
+    return bool(_env("VIGI_API_URL") and _env("VIGI_MODELE"))
+
+
 def _env(nom: str, defaut: str = "") -> str:
     return os.environ.get(nom, defaut).strip()
 
@@ -61,10 +68,12 @@ class Config:
     wa_version_graph: str = "v23.0"
     wa_modele_alerte: str = ""         # nom du modèle « utility » approuvé par Meta (#14)
     wa_modele_langue: str = "fr"
+    wa_api_url: str = "https://graph.facebook.com"   # remplacée seulement par les tests
 
     # Telegram (#23)
     tg_jeton: str = ""
     tg_secret: str = ""
+    tg_api_url: str = "https://api.telegram.org"     # remplacée seulement par les tests
 
     canaux: list[str] = field(default_factory=list)
 

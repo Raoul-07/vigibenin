@@ -46,7 +46,7 @@ class WhatsApp:
 
     def __init__(self, config: Config):
         self.config = config
-        self.url = f"https://graph.facebook.com/{config.wa_version_graph}/{config.wa_id_numero}/messages"
+        self.url = f"{config.wa_api_url}/{config.wa_version_graph}/{config.wa_id_numero}/messages"
 
     # ---------- Webhook ----------
 
