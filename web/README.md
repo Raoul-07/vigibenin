@@ -20,13 +20,15 @@ python3 -m http.server 8000
 | `POST /api/analyser` `{ "texte": "…" }` | Renvoie la sortie de `analyser()` (#7), avec en option `mode_degrade: true` (#12). Ne stocke rien. |
 | Limite de requêtes | **Côté serveur** (par IP, par exemple 10 par minute) avec une réponse `429`. La pause de 3 s dans la page n'est qu'un confort. |
 | `/contenu/reponses.json` | Ce sont les textes du bot (#9). La page s'en sert pour afficher le même verdict que WhatsApp. |
+| `GET /api/signalements` | Signalements des 7 derniers jours par commune et par type, au format de `donnees-demo.json` (#13). `503` si les signalements sont désactivés : la page montre alors l'exemple. |
 | `/audio/{categorie}.ogg` | Ce sont les audios en fongbé (#17). S'il en manque un, la page l'indique. |
 
 Les chemins se règlent dans l'objet `CONFIG`, en haut de `app.js`.
 
 ## Données
 
-- `donnees-demo.json` : ces signalements par commune sont **fictifs** et la page l'affiche. Il faudra les remplacer par une route agrégée du back quand #13 sera prête.
+- **La carte lit les vrais signalements** à `GET /api/signalements` (#13, #35) : type d'arnaque et nombre par commune, rien d'autre. Une étiquette verte « Vrais signalements » le dit.
+- `donnees-demo.json` : un **exemple aux chiffres inventés**, toujours étiqueté « Chiffres inventés ». La page l'affiche à la place des vrais signalements quand il n'y en a encore aucun sur la période (base neuve, ou effacée par un redéploiement sur l'offre gratuite de Render), quand le back ne répond pas, ou avec `?maquette=1`. Quand il y a de vrais signalements, un bouton permet de voir l'exemple puis de revenir.
 - Les exemples cliquables sont synthétiques. Les liens éventuels doivent utiliser des domaines `.example`.
 - La page n'enregistre rien : pas de cookie, pas de `localStorage`, pas d'outil de statistiques.
 
