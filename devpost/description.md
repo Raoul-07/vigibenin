@@ -10,7 +10,7 @@
 # VigiBénin
 
 <!-- Elevator pitch (200 caractères max) -->
-**Paste a suspicious message, get a clear verdict and the one question that unmasks the scammer. Built for Benin's Mobile Money users, with Fon audio on the way.**
+**Mobile Money scams in Benin win in the minute of doubt. VigiBénin gives a verdict in seconds, plus the one question a real agent can answer and a scammer can't.**
 
 ---
 
