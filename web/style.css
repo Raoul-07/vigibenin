@@ -674,6 +674,15 @@ button { font: inherit; cursor: pointer; }
 /* La vidéo (si prête en 5 s) remplace la rue */
 .scene-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: var(--video-o, 1); transition: opacity .6s ease; }
 .scene.avec-video .rue { visibility: hidden; }
+/* Vignette de cinéma : profondeur, et le titre reste lisible sur l'image */
+.scene.avec-video .scene-colle::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(30,12,4,.45)),
+    linear-gradient(90deg, rgba(30,12,4,.35), transparent 45%);
+  opacity: var(--video-o, 1);
+}
+.globe, .benin3d, .scene-texte, .scene-indice, .scene-passer, .scene-credit { z-index: 2; }
 
 /* Le globe qui descend */
 .globe {
@@ -682,9 +691,14 @@ button { font: inherit; cursor: pointer; }
   transform: translate(-50%, -50%) translateY(var(--globe-y, -140vh)) scale(var(--globe-s, .7)) rotateX(var(--globe-rx, 20deg));
   transform-origin: var(--globe-ox, 50%) var(--globe-oy, 50%);
   opacity: var(--globe-o, 0);
-  will-change: transform, opacity;
 }
-.globe-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 30px 60px rgba(9,58,44,.45)); }
+/* Pas de will-change ni de filtre ici : le globe grossit ×6, il doit être redessiné net, pas flouté. */
+.globe-svg { position: relative; width: 100%; height: 100%; overflow: visible; }
+.globe::before { /* ombre portée : un dégradé, gratuit à afficher (au lieu d'un drop-shadow recalculé) */
+  content: ""; position: absolute; left: 6%; right: 6%; top: 18%; bottom: -14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(9,58,44,.38), rgba(9,58,44,0));
+}
 .globe .mer { fill: url(#globe-mer); }
 .globe .graticule { fill: none; stroke: rgba(143,207,171,.25); stroke-width: .6; }
 .globe .terres { fill: #8fcfab; }
@@ -698,7 +712,6 @@ button { font: inherit; cursor: pointer; }
   height: min(74%, 38rem); aspect-ratio: 300 / 611;
   transform-style: preserve-3d;
   transform: translate(var(--benin-x, 0), var(--benin-y, 0)) scale(var(--benin-s, .3)) rotateX(var(--benin-rx, 0deg)) rotateZ(var(--benin-rz, 0deg));
-  will-change: transform;
 }
 .benin-couche { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .benin-couche path { stroke: none; }
@@ -730,7 +743,7 @@ button { font: inherit; cursor: pointer; }
 .scene-texte > * { pointer-events: auto; }
 .etape-1 { padding: 0 1.25rem; opacity: var(--t1, 1); transform: translateY(var(--t1-y, 0)); }
 .etape-2, .etape-3 { justify-content: center; text-align: center; padding: 0 1.5rem; }
-.etape-2 { align-items: flex-start; padding-top: max(5vh, 3.75rem); opacity: var(--t2, 0); }
+.etape-2 { align-items: flex-start; padding-top: calc(64px + max(4vh, 1.5rem)); opacity: var(--t2, 0); }
 .etape-3 { flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: 0 clamp(1.25rem, 6vw, 5rem) 9vh; opacity: var(--t3, 0); }
 .scene-gros {
   margin: 0; max-width: 22ch;
@@ -774,4 +787,178 @@ button { font: inherit; cursor: pointer; }
 @media (prefers-reduced-transparency: reduce) {
   .entete { background: var(--blanc); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .verre { background: var(--vert); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Le panneau du titre « se matérialise » à l'arrivée : flou, échelle et opacité ensemble. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene-active .verre { animation: materialise .9s cubic-bezier(.2,.8,.2,1) .15s both; }
+  @keyframes materialise {
+    from { opacity: 0; transform: translateY(14px) scale(.96); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+  }
+}
+/* Téléphone : le titre en bas de l'écran, le zem reste visible au-dessus. */
+@media (max-width: 799px) {
+  .etape-1 { align-items: flex-end; padding: 0 .75rem 3rem; }
+  .verre { padding: 1.15rem 1.1rem 1.25rem; border-radius: 24px; }
+  .verre h1 { font-size: 2.1rem; }
+  .verre > p:not(.surtitre) { font-size: .93rem; margin-bottom: 1rem; }
+  .scene-indice { left: 1rem; bottom: .55rem; font-size: .75rem; color: var(--blanc); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .scene:not(.avec-video) .scene-indice { color: var(--vert-fonce); text-shadow: none; }
+}
+
+/* ---------- Finitions : formes, matières, mouvement ----------
+ * Bords arrondis partout (rayons concentriques : un élément intérieur a un rayon plus petit que son cadre).
+ * Ombres en deux couches (contact + diffusion). Retour au doigt : immédiat à l'appui, ressort au relâchement.
+ * Courbe « ressort » : cubic-bezier(.2,.8,.2,1), proche d'un ressort amorti sans rebond. */
+:root {
+  --rayon: 18px;
+  --rayon-petit: 12px;
+  --ressort: cubic-bezier(.2, .8, .2, 1);
+  --ombre: 0 1px 2px rgba(13,79,60,.06), 0 10px 30px -8px rgba(13,79,60,.16);
+  --ombre-haute: 0 2px 4px rgba(13,79,60,.06), 0 24px 48px -12px rgba(13,79,60,.28);
+}
+.titre-section { letter-spacing: -.01em; line-height: 1; }
+.etiquette { border-radius: 999px; padding: .14rem .55rem; }
+
+/* Boutons : pilule, lumière sur le bord haut, enfoncement immédiat à l'appui */
+.bouton-jaune {
+  border-radius: 999px;
+  padding: .7rem 1.45rem .7rem 1.2rem;
+  background: linear-gradient(180deg, #ffdb5c, var(--jaune) 55%, #f2c42a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 2px rgba(9,58,44,.2), 0 10px 24px -8px rgba(200,150,0,.65);
+  transition: transform .45s var(--ressort), box-shadow .45s var(--ressort), background-color .2s;
+}
+.bouton-jaune svg { transition: transform .45s var(--ressort); }
+.bouton-jaune:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 4px rgba(9,58,44,.2), 0 16px 30px -8px rgba(200,150,0,.7); }
+.bouton-jaune:hover svg { transform: translateX(3px); }
+.bouton-jaune:active { transform: scale(.97); transition-duration: .08s; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(9,58,44,.2); }
+.bouton-entete { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+.bouton-entete:hover { transform: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+
+/* Menu : la ligne jaune glisse depuis le centre */
+@media (min-width: 1100px) {
+  .menu a { border-bottom: 0; background: linear-gradient(var(--jaune), var(--jaune)) 50% 100% / 0 3px no-repeat; transition: background-size .35s var(--ressort); }
+  .menu a:hover { background-size: 100% 3px; }
+}
+
+/* En-tête : bord net seulement quand du contenu passe dessous */
+.entete { box-shadow: none; transition: box-shadow .3s ease; }
+.entete.defile { box-shadow: 0 1px 0 rgba(13,79,60,.08), 0 8px 24px -12px rgba(13,79,60,.25); }
+
+/* Cartes d'action */
+.carte-action {
+  border-radius: 24px;
+  box-shadow: var(--ombre);
+  transition: transform .5s var(--ressort), box-shadow .5s var(--ressort);
+}
+.carte-action:hover { transform: translateY(-4px); box-shadow: var(--ombre-haute); }
+.illustration { transition: transform .5s var(--ressort); }
+.carte-action:hover .illustration { transform: scale(1.08) rotate(-4deg); }
+
+/* Vérificateur */
+.tuile { border-radius: 16px; transition: background .2s ease, transform .4s var(--ressort); }
+.tuile:active { transform: scale(.97); transition-duration: .08s; }
+.tuile-icone { border-radius: 10px; }
+.discussion { border-radius: 28px; box-shadow: var(--ombre-haute), 0 0 0 1px rgba(13,79,60,.08); }
+.bulle { border-radius: 18px; }
+.bulle.bot { border-top-left-radius: 6px; }
+.bulle.moi { border-top-right-radius: 6px; }
+.bouton-envoi { transition: transform .35s var(--ressort), background .2s; }
+.bouton-envoi:active { transform: scale(.92); transition-duration: .08s; }
+
+/* Blocs photo + vert : des panneaux arrondis posés sur la page, plus des bandes pleine largeur */
+.partage {
+  margin: 1.25rem .75rem;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--ombre-haute);
+  isolation: isolate;
+}
+@media (min-width: 800px) { .partage { margin: 2rem auto; max-width: calc(72rem + 4rem); width: calc(100% - 3rem); border-radius: 36px; } }
+.partage-photo { transition: transform 1.4s var(--ressort); }
+
+/* Maquette USSD */
+.ecran { border-radius: 12px; }
+.ussd-consigne { border-radius: 16px; border-left-width: 0; box-shadow: inset 4px 0 0 var(--jaune-fonce); }
+.ussd-rejouer { border-radius: 999px; transition: background .2s, transform .35s var(--ressort); }
+.ussd-rejouer:active { transform: scale(.96); transition-duration: .08s; }
+.touche { transition: transform .12s ease, background .15s; }
+
+/* Carte */
+.filtre { border-radius: 16px; transition: border-color .2s, background .2s, color .2s, transform .4s var(--ressort); }
+.filtre:active { transform: scale(.97); transition-duration: .08s; }
+.carte-encart { border-radius: 18px; overflow: hidden; }
+.carte-info { border-radius: 18px; }
+.legende i { border-radius: 5px; }
+
+/* Apparition au défilement (finitions.js ajoute .revele seulement si le mouvement est autorisé) */
+@media (prefers-reduced-motion: no-preference) {
+  .revele { opacity: 0; transform: translateY(28px) scale(.985); transition: opacity .8s ease, transform 1s var(--ressort); transition-delay: calc(var(--rang, 0) * 70ms); }
+  .revele.vu { opacity: 1; transform: none; }
+  .partage.revele { transform: translateY(40px) scale(.97); }
+  .partage.revele .partage-photo { transform: scale(1.08); }
+  .partage.revele.vu .partage-photo { transform: none; }
+}
+
+/* ---------- Scène : du coucher de soleil à la nuit ----------
+ * Plus d'aplat beige derrière le globe : la nuit monte par-dessus le ciel (vidéo ou dessin),
+ * une lueur chaude reste à l'horizon, quelques étoiles. Tout est statique : seule l'opacité bouge. */
+.fond-nuit {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: var(--nuit, 0);
+  background:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.55), transparent),
+    radial-gradient(1px 1px at 90px 120px, rgba(255,255,255,.45), transparent),
+    radial-gradient(1.2px 1.2px at 160px 60px, rgba(227,241,232,.5), transparent),
+    radial-gradient(90% 45% at 50% 108%, rgba(240,150,70,.38), rgba(240,150,70,0) 70%),
+    radial-gradient(120% 90% at 50% 20%, #145a44 0%, #0a3b2d 45%, #041a12 100%);
+  background-size: 211px 197px, 173px 163px, 241px 229px, 100% 100%, 100% 100%;
+}
+.scene-active .etape-2 .scene-gros, .scene-active .etape-3 .scene-gros { color: var(--blanc); }
+.scene-active .etape-2 .scene-gros b, .scene-active .etape-3 .scene-gros b { color: var(--jaune); }
+.scene-active .scene-source { color: #cfe3d8; }
+
+/* Le globe dans la nuit : lumière d'atmosphère au lieu d'une ombre */
+.globe::before {
+  left: -9%; right: -9%; top: -9%; bottom: -9%;
+  background: radial-gradient(closest-side, rgba(143,207,171,.32), rgba(143,207,171,.1) 70%, rgba(143,207,171,0));
+}
+.globe::after {
+  content: ""; position: absolute; inset: 3.4%; border-radius: 50%; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(227,241,232,.35), inset -18px -24px 60px rgba(0,0,0,.35), inset 14px 16px 40px rgba(255,255,255,.12);
+}
+
+/* ---------- En-tête : transparent sur la scène, verre clair ensuite ----------
+ * La scène passe sous l'en-tête (plein écran) ; finitions.js ajoute .sur-scene tant qu'elle est visible. */
+.avec-scene .scene { margin-top: -64px; }
+.avec-scene .scene-active .scene-colle { top: 0; height: 100svh; }
+.avec-scene .scene-passer { top: calc(64px + .9rem); }
+.entete {
+  transition: background-color .6s var(--ressort), box-shadow .4s ease, -webkit-backdrop-filter .6s, backdrop-filter .6s;
+}
+.entete .logo, .entete .menu a { transition: color .5s var(--ressort); }
+.entete.sur-scene {
+  background: linear-gradient(rgba(10,20,14,.38), rgba(10,20,14,0));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none;
+}
+.entete.sur-scene .logo, .entete.sur-scene .menu a { color: var(--blanc); }
+.entete.sur-scene .logo-nom b { color: var(--jaune); }
+@media (prefers-reduced-motion: no-preference) {
+  .avec-scene .entete { animation: entete-arrive 1s var(--ressort) .35s both; }
+  @keyframes entete-arrive { from { opacity: 0; transform: translateY(-12px); } }
+}
+@media (max-width: 799px) { .scene-active .etape-2 { padding-top: calc(64px + 3.6rem); } }
+
+/* ---------- Logo ---------- */
+.logo-marque { display: block; flex: none; filter: drop-shadow(0 2px 4px rgba(9,58,44,.25)); }
+.logo-marque.petite { width: 34px; height: 34px; }
+.logo-nom { letter-spacing: -.01em; }
+.logo:hover .logo-marque { transform: rotate(-6deg) scale(1.05); }
+.logo-marque { transition: transform .5s var(--ressort); }
+.logo-oeil { transform-box: fill-box; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .entete .logo-oeil { animation: cligne .32s ease-in-out 1.6s; }
+  .logo:hover .logo-oeil { animation: cligne .32s ease-in-out; }
+  @keyframes cligne { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(.08); } }
 }

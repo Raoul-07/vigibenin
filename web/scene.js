@@ -22,7 +22,8 @@
   if (!scene) return;
 
   var CONFIG = {
-    video: "video/zem.mp4",
+    video: "video/zem.mp4",              // paysage, 1280 px
+    videoPortrait: "video/zem-portrait.mp4", // recadrée au centre pour les écrans en hauteur
     delaiVideoMs: 5000,                 // compté depuis le début du chargement de la page
     globe: "donnees/globe.json",
     communes: "donnees/communes.json",
@@ -54,6 +55,7 @@
   var large = true;
 
   scene.classList.add("scene-active");
+  document.documentElement.classList.add("avec-scene");
   el.zem.classList.add("demarre"); // le zem démarre à l'arrivée sur la page
 
   // ---------- Outils ----------
@@ -80,7 +82,8 @@
     if (reste <= 0) return;
     var ctrl = new AbortController();
     var minuteur = setTimeout(function () { ctrl.abort(); }, reste);
-    fetch(CONFIG.video, { signal: ctrl.signal })
+    var portrait = window.innerWidth < window.innerHeight;
+    fetch(portrait ? CONFIG.videoPortrait : CONFIG.video, { signal: ctrl.signal })
       .then(function (r) { if (!r.ok) throw new Error("vidéo absente (" + r.status + ")"); return r.blob(); })
       .then(function (fichier) {
         // Fichier entier en mémoire : on peut se placer à n'importe quel instant sans attendre le réseau.
@@ -102,6 +105,22 @@
       });
   }
 
+  // Une seule recherche à la fois : on demande la position suivante quand la précédente est affichée.
+  // (Sinon les demandes s'empilent, le décodeur prend du retard et l'image saute.)
+  var recherche = { enCours: false, cible: null };
+  function allerA(t) {
+    recherche.cible = t;
+    if (!recherche.enCours) lancerRecherche();
+  }
+  function lancerRecherche() {
+    var t = recherche.cible;
+    recherche.cible = null;
+    if (t === null || Math.abs(el.video.currentTime - t) < 0.02) return;
+    recherche.enCours = true;
+    el.video.currentTime = t;
+  }
+  el.video.addEventListener("seeked", function () { recherche.enCours = false; lancerRecherche(); });
+
   // Le zem démarre tout seul (1,2 s), puis le défilement prend la main.
   var INTRO_S = 1.2;
   function introVideo() {
@@ -109,7 +128,7 @@
     el.video.currentTime = 0;
     var p = el.video.play();
     if (p && p.catch) p.catch(function () { etat.intro = false; });
-    setTimeout(function () { el.video.pause(); etat.intro = false; }, INTRO_S * 1000);
+    setTimeout(function () { if (etat.intro) el.video.pause(); etat.intro = false; demander(); }, INTRO_S * 1000);
   }
 
   // ---------- Globe ----------
@@ -150,8 +169,8 @@
     for (var i = EPAISSEUR; i >= 1; i--) {
       var couche = svgEl("svg", { viewBox: geo.viewBox, "class": "benin-couche" });
       couche.style.transform = "translateZ(" + (-i * 2) + "px)";
-      couche.appendChild(svgEl("path", { d: silhouette, fill: i === EPAISSEUR ? "rgba(9,58,44,.35)" : "#0b4434" }));
-      if (i === EPAISSEUR) couche.style.filter = "blur(6px)";
+      // Couche du bas = ombre portée (pleine et translucide : pas de flou, trop cher à chaque image).
+      couche.appendChild(svgEl("path", { d: silhouette, fill: i === EPAISSEUR ? "rgba(9,58,44,.22)" : (i > 5 ? "#082f24" : "#0b4434") }));
       el.plan.appendChild(couche);
     }
     var parId = {};
@@ -227,22 +246,27 @@
 
     // Vidéo : son temps suit la tête de lecture sur la même plage.
     if (etat.video && !etat.intro && el.video.duration) {
-      var t = mix(INTRO_S, el.video.duration - 0.05, phase(p, 0, 0.40));
-      if (Math.abs(el.video.currentTime - t) > 0.03) el.video.currentTime = t;
+      var t = mix(INTRO_S, el.video.duration, phase(p, 0, 0.40));
+      allerA(Math.min(t, el.video.duration - 0.1));
       poser("--video-o", (1 - phase(p, 0.38, 0.46)).toFixed(3));
     }
+
+    // Le ciel du coucher de soleil glisse vers la nuit : le globe et le Bénin s'y détachent.
+    poser("--nuit", doux(phase(p, 0.33, 0.50)).toFixed(3));
 
     // 3. Le globe descend du ciel et se redresse.
     var descente = sortie(phase(p, 0.34, 0.56));
     var zoom = phase(p, 0.58, 0.76);
-    poser("--globe-y", mix(-140, 12, descente).toFixed(2) + "vh"); // finit sous le texte
+    // Il se pose sous le texte, puis revient au centre pendant le zoom, pour que le Bénin
+    // du globe tombe exactement là où le Bénin en relief prend le relais.
+    poser("--globe-y", (mix(-140, 12, descente) - 12 * doux(zoom)).toFixed(2) + "vh");
     poser("--globe-rx", mix(24, 0, descente).toFixed(2) + "deg");
-    poser("--globe-s", (mix(0.7, 1, descente) * Math.pow(18, doux(zoom))).toFixed(4));
-    poser("--globe-o", (borne(descente * 3) * (1 - phase(p, 0.70, 0.76))).toFixed(3));
+    poser("--globe-s", (mix(0.7, 1, descente) * Math.pow(6, doux(zoom))).toFixed(4));
+    poser("--globe-o", (borne(descente * 3) * (1 - phase(p, 0.72, 0.77))).toFixed(3));
 
     // 4. Le Bénin se détache : il grandit, puis bascule en relief, et les colonnes montent.
-    var sortieB = phase(p, 0.70, 0.86);
-    poser("--benin-o", borne(phase(p, 0.68, 0.74)).toFixed(3));
+    var sortieB = phase(p, 0.74, 0.88);
+    poser("--benin-o", phase(p, 0.71, 0.76).toFixed(3));
     poser("--benin-s", mix(0.25, large ? 1 : 0.82, sortie(sortieB)).toFixed(4));
     poser("--benin-rx", mix(0, 52, doux(phase(p, 0.76, 0.92))).toFixed(2) + "deg");
     poser("--benin-rz", mix(0, -18, doux(phase(p, 0.76, 0.92))).toFixed(2) + "deg");
@@ -274,13 +298,16 @@
     });
   }
 
-  function image() {
+  // Amortissement critique (sans rebond), calculé sur le temps réel écoulé :
+  // même ressenti à 60 Hz, 120 Hz ou si une image saute. Constante de temps : 90 ms.
+  var TAU = 0.09, avant = 0;
+  function image(ts) {
     etat.image = 0;
-    // Lissage critique (sans rebond) : la tête de lecture rejoint le défilement en ~100 ms.
+    var dt = avant ? Math.min(0.05, (ts - avant) / 1000) : 1 / 60;
     var ecart = etat.cible - etat.actuel;
-    etat.actuel = Math.abs(ecart) < 0.0005 ? etat.cible : etat.actuel + ecart * 0.35;
+    etat.actuel = Math.abs(ecart) < 0.0003 ? etat.cible : etat.actuel + ecart * (1 - Math.exp(-dt / TAU));
     dessiner(etat.actuel);
-    if (etat.actuel !== etat.cible) demander();
+    if (etat.actuel !== etat.cible) { avant = ts; demander(); } else { avant = 0; }
   }
   function demander() { if (!etat.image) etat.image = requestAnimationFrame(image); }
 

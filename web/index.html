@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d4f3c">
   <title>VigiBénin : vérifie un message suspect avant d'envoyer</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <meta name="description" content="Arnaque Mobile Money, fausse bourse, faux emploi : colle le message, VigiBénin te dit si c'est une arnaque et quelle question poser. En français et en fongbé. Rien n'est enregistré.">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,6 +13,15 @@
   <!-- Pictogrammes (traits simples, couleur héritée) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
+      <!-- Logo : un bouclier (protection) qui ouvre l'œil (vigilance), et une pastille rouge (l'alerte qui circule).
+           Vert, jaune, rouge : les couleurs du Bénin, sans copier le drapeau. Aussi en fichier : images/logo.svg -->
+      <symbol id="logo-vigi" viewBox="0 0 48 48">
+        <defs><linearGradient id="logo-degrade" x1="10" y1="4" x2="38" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a7a5c"/><stop offset="1" stop-color="#093a2c"/></linearGradient></defs>
+        <path d="M24 3.2c5.7 3.2 11.4 4.5 17.2 4.7.7 0 1.2.6 1.2 1.3v12.6c0 10.8-7.5 18.8-18.4 22.9C13.1 40.6 5.6 32.6 5.6 21.8V9.2c0-.7.5-1.3 1.2-1.3C12.6 7.7 18.3 6.4 24 3.2Z" fill="url(#logo-degrade)"/>
+        <path d="M24 3.2c5.7 3.2 11.4 4.5 17.2 4.7.7 0 1.2.6 1.2 1.3v3.2C30.8 12.2 17.2 12.2 5.6 12.4V9.2c0-.7.5-1.3 1.2-1.3C12.6 7.7 18.3 6.4 24 3.2Z" fill="#fff" opacity=".1"/>
+        <g class="logo-oeil"><path d="M10.6 23.2c3.7-5.9 8.2-8.8 13.4-8.8s9.7 2.9 13.4 8.8c-3.7 5.9-8.2 8.8-13.4 8.8s-9.7-2.9-13.4-8.8Z" fill="#fff"/><circle cx="24" cy="23.2" r="5.9" fill="#f7cf3c"/><circle cx="24" cy="23.2" r="2.7" fill="#093a2c"/><circle cx="25.5" cy="21.7" r="1" fill="#fff"/></g>
+        <circle cx="39.4" cy="9.2" r="4.6" fill="#e53a2f" stroke="#fff" stroke-width="1.8"/>
+      </symbol>
       <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-fleche" viewBox="0 0 32 12"><path d="M0 6h29M24 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -37,7 +47,7 @@
   <header class="entete">
     <div class="conteneur entete-ligne">
       <a class="logo" href="#haut" aria-label="VigiBénin, accueil">
-        <span class="logo-pastille"><svg width="22" height="22"><use href="#i-bouclier"/></svg></span>
+        <svg class="logo-marque" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-vigi"/></svg>
         <span class="logo-nom">Vigi<b>Bénin</b></span>
       </a>
       <nav class="menu" aria-label="Menu principal">
@@ -94,6 +104,7 @@
           </div>
         </div>
         <video class="scene-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+        <div class="fond-nuit" aria-hidden="true"></div>
         <div class="globe" aria-hidden="true"><svg class="globe-svg" viewBox="-215 -215 430 430"></svg></div>
         <div class="benin3d" aria-hidden="true"><div class="benin-plan"></div></div>
 
@@ -169,7 +180,7 @@
 
         <div class="discussion" aria-label="Conversation avec VigiBénin">
           <div class="discussion-barre">
-            <span class="logo-pastille petite"><svg width="18" height="18"><use href="#i-bouclier"/></svg></span>
+            <svg class="logo-marque petite" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-vigi"/></svg>
             <div>
               <p class="discussion-nom">VigiBénin</p>
               <p class="discussion-statut">vérifie les messages suspects</p>
@@ -297,7 +308,7 @@
   <footer class="pied">
     <div class="conteneur pied-grille">
       <div class="pied-marque">
-        <a class="logo" href="#haut"><span class="logo-pastille"><svg width="22" height="22"><use href="#i-bouclier"/></svg></span><span class="logo-nom">Vigi<b>Bénin</b></span></a>
+        <a class="logo" href="#haut"><svg class="logo-marque" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-vigi"/></svg><span class="logo-nom">Vigi<b>Bénin</b></span></a>
         <p>Vérifier, signaler, alerter, en fongbé et en français.<br>Projet SafeSpace Hacks 2026.</p>
       </div>
       <div class="credits" id="credits">
@@ -324,5 +335,6 @@
   <script src="app.js"></script>
   <script src="ussd.js"></script>
   <script src="scene.js"></script>
+  <script src="finitions.js"></script>
 </body>
 </html>
