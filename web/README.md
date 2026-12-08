@@ -20,17 +20,22 @@ python3 -m http.server 8000
 | `POST /api/analyser` `{ "texte": "…" }` | Renvoie la sortie de `analyser()` (#7), avec en option `mode_degrade: true` (#12). Ne stocke rien. |
 | Limite de requêtes | **Côté serveur** (par IP, par exemple 10 par minute) avec une réponse `429`. La pause de 3 s dans la page n'est qu'un confort. |
 | `/contenu/reponses.json` | Ce sont les textes du bot (#9). La page s'en sert pour afficher le même verdict que WhatsApp. |
-| `GET /api/signalements` | Signalements des 7 derniers jours par commune et par type, au format de `donnees-demo.json` (#13). `503` si les signalements sont désactivés : la page montre alors l'exemple. |
+| `GET /api/signalements` | Signalements des 7 derniers jours par commune et par type, au format de `donnees-demo.json` (#13). `503` si les signalements sont désactivés : la carte le dit. |
+| `POST /api/signaler` `{ "categorie": "…", "commune": "…" }` | Signalement anonyme depuis la page (section « Signaler » et bouton 🚩 après un verdict). Mêmes règles que le bot : catégorie + commune + heure. L'IP ne sert qu'à éviter les doublons (empreinte salée, 24 h) ; 5 par minute au plus. Compte pour les alertes du bot. |
+| `GET /api/alertes?commune=…` | Ce qui circule dans une commune : alertes en cours (même seuil et même fenêtre que les alertes du bot) et total de la semaine par type. |
+| `GET /api/sante` | Voyants « en ligne » de la conversation et du pied de page (`ia: false` = mode simple). |
 | `/audio/{categorie}.ogg` | Ce sont les audios en fongbé (#17). S'il en manque un, la page l'indique. |
 
 Les chemins se règlent dans l'objet `CONFIG`, en haut de `app.js`.
 
 ## Données
 
-- **La carte lit les vrais signalements** à `GET /api/signalements` (#13, #35) : type d'arnaque et nombre par commune, rien d'autre. Une étiquette verte « Vrais signalements » le dit.
-- `donnees-demo.json` : un **exemple aux chiffres inventés**, toujours étiqueté « Chiffres inventés ». La page l'affiche à la place des vrais signalements quand il n'y en a encore aucun sur la période (base neuve, ou effacée par un redéploiement sur l'offre gratuite de Render), quand le back ne répond pas, ou avec `?maquette=1`. Quand il y a de vrais signalements, un bouton permet de voir l'exemple puis de revenir.
+- **La carte et la scène d'accueil montrent toujours les vrais signalements** (`GET /api/signalements`, #13, #35), même quand il n'y en a aucun : la carte dit alors « Aucun signalement cette semaine » et invite à signaler. Elle se met à jour toute seule chaque minute (si la page est visible) et juste après un signalement fait sur la page (« En direct »).
+- `donnees-demo.json` : un **exemple aux chiffres inventés**, affiché **seulement avec `?maquette=1`**, toujours étiqueté « Chiffres inventés ». Attention : sur l'offre gratuite de Render, la base est vidée à chaque redéploiement.
 - Les exemples cliquables sont synthétiques. Les liens éventuels doivent utiliser des domaines `.example`.
 - La page n'enregistre rien : pas de cookie, pas de `localStorage`, pas d'outil de statistiques.
+- Le bouton « Écouter en fongbé » n'apparaît que si l'audio existe (`HEAD /audio/{categorie}.ogg`).
+- Les fichiers CSS et JS sont appelés avec `?v=2` : changer ce numéro dans `index.html` à chaque mise en ligne, pour que les visiteurs ne gardent pas l'ancienne version en cache.
 
 ## Choix de design
 
@@ -47,7 +52,7 @@ La page reprend la structure d'un site de service public (référence choisie pa
 La section `#vision` (« Demain : même sans smartphone ») montre la vision décrite dans [docs/vision-et-recherche.md](../docs/vision-et-recherche.md), section 3. Le code est dans `ussd.js`, à part de `app.js` : la maquette marche même si le vérificateur ne charge pas.
 
 - **Scénario :** appel en cours avec un numéro inconnu, code de menu `*000#`, *1. Transfert*, destinataire et montant dictés par l'escroc, puis la **pause avant le code secret** : *1. Écouter l'alerte en fon*, *2. Annuler*, *3. Continuer dans 30 s*.
-- **C'est une maquette, et la page le dit** (étiquette jaune à côté du téléphone et sous le texte). Le code `*000#`, le numéro `+229 01 00 00 00 00` et le montant sont **fictifs**. Aucun nom ni logo d'opérateur.
+- **C'est un concept, et la page le dit** (une étiquette « Concept » sous le texte : « ce service n'existe pas encore chez les opérateurs »). Le code `*000#`, le numéro `+229 01 00 00 00 00` et le montant sont **fictifs**. Aucun nom ni logo d'opérateur.
 - **Aucun appel réseau**, sauf l'audio `/audio/alerte_ussd.ogg` (#17) quand on choisit 1. S'il n'existe pas encore, l'écran affiche la question à poser (tirée de `data/taxonomie.json`, `faux_agent_momo`).
 - **Clavier :** Tab jusqu'aux touches (Entrée les active), ou focus sur l'écran puis `0-9`, `*`, `#`, Entrée (touche verte), Retour arrière (touche rouge). L'écran est lu par les lecteurs d'écran ; le compte à rebours et la durée de l'appel ne le sont pas, pour ne pas parler chaque seconde.
 - `prefers-reduced-motion` : le curseur ne clignote pas.
@@ -75,7 +80,7 @@ La une est une scène pilotée par le défilement : le défilement sert de tête
   ```
   Prompt utilisé dans Flow : *Cinematic, photorealistic 3D animation. Golden hour on a red-dirt street in Cotonou, Benin, with ochre houses and palm trees. A zemidjan motorcycle taxi driver in a yellow shirt and red helmet starts the engine […] rides off down the street away from the camera. The camera follows […] then cranes up into the open sky […]. No text, no logos, no brand names, no license plates.*
 - **Globe** : `donnees/globe.json` (15 Ko), déjà projeté. Pour le refaire : `python3 web/donnees/globe.py ne_110m_land.geojson ne_110m_admin_0_countries.geojson`.
-- **Chiffres** : les mêmes que la carte (`/api/signalements`, sinon `donnees-demo.json`), avec la même étiquette honnête (« Vrais signalements » ou « Chiffres inventés »).
+- **Chiffres** : les mêmes que la carte (`/api/signalements` ; `donnees-demo.json` seulement avec `?maquette=1`, étiqueté « Chiffres inventés »). Sans signalement, le Bénin s'affiche sans colonnes et le texte invite à signaler.
 - **Mouvement** : seulement `transform` et `opacity`, écrits dans des variables CSS une fois par image ; la tête de lecture suit le doigt 1 pour 1, avec un lissage court qui absorbe les crans de la molette.
 - **Réduire les animations** (`prefers-reduced-motion`) ou **pas de JS** : une seule image fixe (la rue, le zem à l'arrêt, le titre), section de hauteur normale. **Transparence réduite** : panneaux pleins au lieu du verre dépoli.
 - **Clavier et lecteurs d'écran** : le titre reste toujours lisible ; les textes des étapes suivantes ne sont lus (et leur lien atteignable) que lorsqu'ils sont à l'écran. Un lien « Passer l'animation » saute directement à la suite.

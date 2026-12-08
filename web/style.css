@@ -962,3 +962,106 @@ button { font: inherit; cursor: pointer; }
   .logo:hover .logo-oeil { animation: cligne .32s ease-in-out; }
   @keyframes cligne { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(.08); } }
 }
+
+/* ---------- Le site branché : cartes-liens, signaler, ta commune, état du service ---------- */
+
+/* Cartes d'action : toute la carte est un lien */
+.carte-lien { display: block; color: inherit; text-decoration: none; }
+.carte-suite {
+  display: inline-flex; align-items: center; gap: .4rem;
+  margin-top: 1rem; font-weight: 800; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--vert);
+  background: linear-gradient(var(--jaune), var(--jaune)) 0 100% / 0 3px no-repeat;
+  transition: background-size .35s var(--ressort);
+}
+.carte-suite::after { content: "→"; transition: transform .35s var(--ressort); }
+.carte-lien:hover .carte-suite { background-size: 100% 3px; }
+.carte-lien:hover .carte-suite::after { transform: translateX(3px); }
+
+/* Signaler et ta commune */
+.agir-grille { display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .agir-grille { grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; } }
+.panneau {
+  margin: 0; padding: 1.6rem 1.3rem 1.7rem;
+  background: var(--blanc); border-radius: 28px; box-shadow: var(--ombre);
+}
+@media (min-width: 600px) { .panneau { padding: 2rem 2rem 2.1rem; } }
+.panneau .titre-section { font-size: clamp(1.7rem, 4vw, 2.3rem); margin-bottom: .6rem; }
+.panneau-texte { margin: 0 0 1.2rem; color: var(--encre-douce); }
+.panneau-vert { background: linear-gradient(160deg, var(--vert), var(--vert-fonce)); color: var(--blanc); }
+.panneau-vert .panneau-texte { color: #dcebe3; }
+
+.champ { margin: 0 0 1.1rem; padding: 0; border: 0; min-width: 0; }
+.champ legend, .champ label { display: block; padding: 0; margin: 0 0 .5rem; font-weight: 700; }
+.choix-types { display: flex; flex-wrap: wrap; gap: .45rem; }
+.choix-type {
+  min-height: 44px; padding: .45rem .9rem; border-radius: 999px;
+  border: 1.5px solid #cfdcd4; background: var(--blanc); color: var(--encre);
+  font-size: .9rem; text-align: left;
+  transition: border-color .2s, background .2s, color .2s, transform .4s var(--ressort);
+}
+.choix-type:hover { border-color: var(--vert); }
+.choix-type:active { transform: scale(.97); transition-duration: .08s; }
+.choix-type[aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
+
+.saisie-commune {
+  width: 100%; min-height: 48px; padding: .6rem 1rem;
+  border: 1.5px solid #cfdcd4; border-radius: 999px; background: var(--blanc);
+  font: inherit; color: var(--encre);
+}
+.saisie-commune:focus-visible { outline: none; border-color: var(--vert); box-shadow: 0 0 0 3px rgba(143,207,171,.45); }
+.saisie-commune[aria-invalid="true"] { border-color: var(--rouge); }
+
+.retour { margin: .9rem 0 0; min-height: 1.4em; font-weight: 600; }
+.retour:empty { display: none; }
+.retour.ok { color: var(--vert); }
+.retour.erreur { color: var(--rouge); }
+#signaler-envoyer:disabled { opacity: .6; cursor: wait; }
+
+.recherche-commune { display: flex; gap: .5rem; margin: .4rem 0 1.2rem; }
+.recherche-commune .saisie-commune { flex: 1; border-color: transparent; }
+.recherche-commune .bouton-jaune { flex: none; }
+.resultat-commune p { margin: 0 0 .6rem; }
+.resultat-commune h3 { margin: 0 0 .7rem; font-family: var(--titre); font-size: 1.35rem; text-transform: uppercase; }
+.alerte-commune {
+  margin: 0 0 .7rem; padding: .85rem 1rem; border-radius: 18px;
+  background: #fbe3e1; color: var(--encre); box-shadow: inset 5px 0 0 var(--rouge);
+}
+.alerte-commune strong { color: var(--rouge); }
+.alerte-commune .question { margin: .4rem 0 0; }
+.calme-commune { padding: .85rem 1rem; border-radius: 18px; background: rgba(255,255,255,.1); }
+.semaine-commune { margin: .6rem 0 0; padding: 0; list-style: none; }
+.semaine-commune li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-top: 1px solid rgba(255,255,255,.14); }
+.semaine-commune b { color: var(--jaune); }
+.panneau-vert .bouton-lien { color: var(--jaune); }
+
+/* Bouton « Signaler » dans la conversation, et choix de la commune */
+.bouton-signaler {
+  display: block; width: 100%; padding: .65rem .8rem; border: 0; border-top: 1px solid #e3ebe6;
+  background: none; color: var(--rouge); font-weight: 700; text-align: left;
+}
+.bouton-signaler:hover { background: #fdf1f0; }
+.bouton-signaler:disabled { color: var(--encre-douce); cursor: default; background: none; }
+.bulle-commune form { display: flex; gap: .4rem; margin-top: .5rem; }
+.bulle-commune .saisie-commune { min-height: 42px; padding: .4rem .8rem; font-size: .95rem; }
+.bulle-commune button[type="submit"] {
+  flex: none; min-height: 42px; padding: 0 1rem; border: 0; border-radius: 999px;
+  background: var(--vert); color: var(--blanc); font-weight: 700;
+}
+
+/* Voyants d'état (conversation, pied de page) et carte en direct */
+.pastille-etat { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9aa5a0; vertical-align: middle; }
+.etat-ok .pastille-etat { background: #3ecf7a; box-shadow: 0 0 0 3px rgba(62,207,122,.2); }
+.etat-degrade .pastille-etat { background: var(--jaune); }
+.etat-panne .pastille-etat { background: var(--rouge); }
+.etat-service { font-size: .88rem; }
+.pied-liens { font-size: .88rem; }
+.note-direct { display: block; }
+.en-direct .pastille-etat { background: #3ecf7a; }
+.en-direct { display: inline-flex; align-items: center; gap: .35rem; margin-right: .35rem; font-weight: 800; color: var(--vert); text-transform: uppercase; font-size: .75rem; letter-spacing: .05em; }
+@media (prefers-reduced-motion: no-preference) {
+  .en-direct .pastille-etat, .etat-ok .pastille-etat { animation: pouls 2.4s ease-in-out infinite; }
+  @keyframes pouls { 50% { box-shadow: 0 0 0 6px rgba(62,207,122,0); } }
+}
+/* L'attribut hidden doit gagner sur les display des composants (ex. audio en fongbé pas encore là). */
+[hidden] { display: none !important; }

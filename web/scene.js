@@ -202,21 +202,26 @@
       el.plan.appendChild(r);
     });
 
-    el.source.innerHTML = fictif
-      ? '<span class="etiquette">Chiffres inventés</span> Exemple pour la démo : pas encore assez de vrais signalements.'
-      : '<span class="etiquette etiquette-vraie">Vrais signalements</span> Les 7 derniers jours, sans nom ni numéro.';
+    // Le Bénin montre toujours les vrais signalements ; l'exemple n'existe qu'en ?maquette=1.
+    var n = donnees.communes.reduce(function (t, c) { return t + total(c.signalements); }, 0);
+    if (fictif) {
+      el.source.innerHTML = '<span class="etiquette">Exemple</span> Chiffres inventés (mode maquette).';
+    } else if (n) {
+      el.source.textContent = n + " signalement" + (n > 1 ? "s" : "") + " ces " + (donnees.periode_jours || 7) +
+        " derniers jours, dans " + donnees.communes.length + " commune" + (donnees.communes.length > 1 ? "s" : "") +
+        ". Sans nom ni numéro.";
+    } else {
+      el.source.textContent = "Pas encore de signalement cette semaine. Le tien peut être le premier.";
+    }
   }
 
   function chargerDonnees() {
-    function vrais() {
-      return charger(CONFIG.alertes).then(function (d) {
-        return d && Array.isArray(d.communes) && d.communes.length ? d : null;
-      }, function () { return null; });
-    }
-    return vrais().then(function (v) {
-      if (v) return { donnees: v, fictif: false };
+    if (/[?&]maquette=1\b/.test(window.location.search)) {
       return charger(CONFIG.alertesDemo).then(function (d) { return { donnees: d, fictif: true }; });
-    });
+    }
+    return charger(CONFIG.alertes).then(function (d) {
+      return { donnees: d && Array.isArray(d.communes) ? d : { communes: [] }, fictif: false };
+    }, function () { return { donnees: { communes: [] }, fictif: false }; });
   }
 
   // ---------- Tête de lecture ----------

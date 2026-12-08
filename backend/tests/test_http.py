@@ -74,6 +74,49 @@ class TestApi(unittest.TestCase):
         self.assertEqual(envoi("203.0.113.2"), 200)  # un autre visiteur n'est pas bloqué
         self.assertEqual(envoi("203.0.113.3", "True-Client-IP"), 200)  # en-tête de repli
 
+    def test_signaler_depuis_la_page(self):
+        r = self.client.post("/api/signaler", json={"categorie": "faux_gain", "commune": "cotonou"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["deja_signale"], False)
+        self.assertEqual(r.json()["commune_nom"], "Cotonou")
+        # Même visiteur, même arnaque, même commune : compté une seule fois.
+        r = self.client.post("/api/signaler", json={"categorie": "faux_gain", "commune": "cotonou"})
+        self.assertEqual(r.json()["deja_signale"], True)
+        self.assertEqual(self.client.get("/api/signalements").json()["communes"],
+                         [{"id": "cotonou", "signalements": {"faux_gain": 1}}])
+        # Rien d'autre n'est gardé : ni IP, ni texte.
+        lignes = self.service.donnees._db.execute("SELECT * FROM signalements").fetchall()
+        self.assertEqual([l[1:3] for l in lignes], [("faux_gain", "cotonou")])
+
+    def test_signaler_refuse_les_valeurs_inconnues(self):
+        envoi = lambda **c: self.client.post("/api/signaler", json=c).status_code
+        self.assertEqual(envoi(categorie="aucune", commune="cotonou"), 400)
+        self.assertEqual(envoi(categorie="<script>", commune="cotonou"), 400)
+        self.assertEqual(envoi(categorie="faux_gain", commune="paris"), 400)
+        self.assertEqual(envoi(categorie="faux_gain"), 400)
+
+    def test_signaler_limite(self):
+        codes = [self.client.post("/api/signaler", json={"categorie": "faux_gain", "commune": c}).status_code
+                 for c in ["cotonou", "ouidah", "abomey", "allada", "kandi", "djougou"]]
+        self.assertEqual(codes, [200] * 5 + [429])
+
+    def test_alertes_d_une_commune(self):
+        d = self.service.donnees
+        d.signaler("telegram", "1", "faux_agent_momo", "ouidah")
+        r = self.client.get("/api/alertes", params={"commune": "ouidah"}).json()
+        self.assertEqual(r["alertes"], [])  # un seul signalement : sous le seuil (2)
+        self.assertEqual(r["semaine"], {"faux_agent_momo": 1})
+        d.signaler("telegram", "2", "faux_agent_momo", "ouidah")
+        r = self.client.get("/api/alertes", params={"commune": "ouidah"}).json()
+        self.assertEqual([a["categorie"] for a in r["alertes"]], ["faux_agent_momo"])
+        self.assertTrue(r["alertes"][0]["question_a_poser"])
+        self.assertEqual(self.client.get("/api/alertes", params={"commune": "paris"}).status_code, 404)
+
+    def test_sante(self):
+        r = self.client.get("/api/sante").json()
+        self.assertTrue(r["ok"])
+        self.assertIn("ia", r)
+
     def test_signalements_et_page(self):
         self.service.donnees.signaler("whatsapp", "1", "faux_gain", "cotonou")
         r = self.client.get("/api/signalements")

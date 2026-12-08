@@ -5,7 +5,9 @@
 Routes :
   POST /api/analyser          { "texte": "…" } -> verdict (#8, #12, #15). Ne stocke rien.
   GET  /api/signalements      signalements par commune, format de web/donnees-demo.json (#13, #15)
-  GET  /api/sante             état du service (pour l'hébergeur)
+  POST /api/signaler          { "categorie": "…", "commune": "…" } -> signalement anonyme depuis la page web
+  GET  /api/alertes?commune=  ce qui circule dans une commune : alertes en cours (24 h) et semaine
+  GET  /api/sante             état du service (pour l'hébergeur et le voyant de la page)
   GET  /webhook/whatsapp      vérification du webhook par Meta (#6)
   POST /webhook/whatsapp      messages WhatsApp, signature X-Hub-Signature-256 vérifiée (#6)
   POST /webhook/telegram      messages Telegram, en-tête secret vérifié (#23)
@@ -24,12 +26,15 @@ from fastapi import BackgroundTasks, FastAPI, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from ia.classifieur import CATEGORIES
+
+from . import communes
 from .canaux.telegram import Telegram
 from .canaux.whatsapp import WhatsApp
 from .config import RACINE, Config, ia_configuree
 from .conversation import Conversation, Evenement, LimiteDebit, Reponse
 from .donnees import Donnees
-from .textes import texte
+from .textes import nom_categorie, texte
 from .verifier import verifier
 
 journal = logging.getLogger("vigibenin")
@@ -122,6 +127,7 @@ def creer_app(service: Service | None = None) -> FastAPI:
 
     app = FastAPI(title="VigiBénin", docs_url=None, redoc_url=None, openapi_url=None, lifespan=cycle_de_vie)
     debit_web = LimiteDebit(config.limite_par_minute)
+    debit_signalements = LimiteDebit(5)   # un humain ne signale pas 5 arnaques par minute
 
     @app.middleware("http")
     async def entetes_securite(requete: Request, suite):
@@ -154,9 +160,55 @@ def creer_app(service: Service | None = None) -> FastAPI:
             return JSONResponse({"erreur": "signalements indisponibles"}, status_code=503)
         return service.donnees.resume(jours)
 
+    @app.post("/api/signaler")
+    def signaler(requete: Request, corps: dict):
+        """Signalement anonyme depuis la page : mêmes règles que le bot (#13).
+        On garde la catégorie, la commune et l'heure. L'IP ne sert qu'à éviter les doublons :
+        elle n'est jamais écrite, seulement une empreinte salée effacée après 24 h."""
+        if service.donnees is None:
+            return JSONResponse({"erreur": "signalements indisponibles"}, status_code=503)
+        ip = _ip(requete, config)
+        if not debit_signalements.autoriser(ip):
+            return JSONResponse({"erreur": "trop_de_requetes"}, status_code=429, headers={"Retry-After": "60"})
+        categorie, commune = corps.get("categorie"), corps.get("commune")
+        if categorie not in CATEGORIES or categorie == "aucune":
+            return JSONResponse({"erreur": "type d'arnaque inconnu"}, status_code=400)
+        if commune not in communes.COMMUNES:
+            return JSONResponse({"erreur": "commune inconnue"}, status_code=400)
+        nouveau = service.donnees.signaler("web", ip, categorie, commune)
+        if nouveau:
+            journal.info("signalement categorie=%s commune=%s canal=web", categorie, commune)
+            service.conversation.peut_etre_alerter(commune, categorie)
+        return {"ok": True, "deja_signale": not nouveau,
+                "categorie_nom": nom_categorie(categorie), "commune_nom": communes.nom(commune)}
+
+    @app.get("/api/alertes")
+    def alertes(commune: str = Query(..., max_length=60)):
+        """Ce qui circule dans une commune. « Alerte » = même seuil que les alertes du bot (#14)."""
+        if service.donnees is None:
+            return JSONResponse({"erreur": "signalements indisponibles"}, status_code=503)
+        if commune not in communes.COMMUNES:
+            return JSONResponse({"erreur": "commune inconnue"}, status_code=404)
+        fenetre = config.fenetre_alerte_h
+        en_cours, semaine = [], {}
+        for categorie in CATEGORIES:
+            if categorie == "aucune":
+                continue
+            n_semaine = service.donnees.compter(commune, categorie, 24 * 7)
+            if n_semaine:
+                semaine[categorie] = n_semaine
+            n = service.donnees.compter(commune, categorie, fenetre)
+            if n >= config.seuil_alerte:
+                en_cours.append({"categorie": categorie, "nom": nom_categorie(categorie), "signalements": n,
+                                 "question_a_poser": CATEGORIES[categorie].get("question_a_poser") or ""})
+        en_cours.sort(key=lambda a: -a["signalements"])
+        return {"commune": commune, "nom": communes.nom(commune), "fenetre_h": fenetre,
+                "seuil": config.seuil_alerte, "alertes": en_cours, "semaine": semaine}
+
     @app.get("/api/sante")
     def sante():
-        return {"ok": True, "canaux": sorted(service.canaux), "signalements": service.donnees is not None}
+        return {"ok": True, "canaux": sorted(service.canaux), "signalements": service.donnees is not None,
+                "ia": ia_configuree()}
 
     # ---------- WhatsApp (#6) ----------
 

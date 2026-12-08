@@ -261,7 +261,7 @@ class Conversation:
             session.signale = True
             journal.info("signalement categorie=%s commune=%s", categorie, commune)
             envoyer(Reponse(texte("signalement.merci", categorie_nom=nom_categorie(categorie), commune=nom)))
-            return self._peut_etre_alerter(commune, categorie)
+            return self.peut_etre_alerter(commune, categorie)
         envoyer(Reponse(texte("messages.aide")))
 
     def _fongbe(self, session: Session, envoyer) -> None:
@@ -272,7 +272,7 @@ class Conversation:
 
     # ---------- Alertes (#14) ----------
 
-    def _peut_etre_alerter(self, commune: str, categorie: str) -> None:
+    def peut_etre_alerter(self, commune: str, categorie: str) -> None:
         c = self.config
         if self.donnees.alerte_a_envoyer(commune, categorie, c.seuil_alerte, c.fenetre_alerte_h):
             # Envoi en arrière-plan : la personne qui signale n'attend pas les autres.

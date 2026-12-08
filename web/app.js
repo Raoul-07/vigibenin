@@ -8,6 +8,11 @@
  *       "mode_degrade": false }          // mode_degrade : facultatif (#12)
  *   429 -> trop de requêtes (la vraie limite est côté serveur)
  *
+ * Autres routes utilisées :
+ *   POST /api/signaler  { "categorie": "...", "commune": "..." }   signalement anonyme
+ *   GET  /api/alertes?commune=...                                  ce qui circule dans une commune
+ *   GET  /api/sante                                                voyants d'état
+ *
  * La page ne stocke rien : pas de localStorage, pas de cookie, pas d'analytics.
  * La conversation n'existe que dans la page ouverte ; elle disparaît au rechargement.
  */
@@ -20,7 +25,11 @@
     api: "/api/analyser",
     textes: "/contenu/reponses.json",
     alertes: "/api/signalements",       // vrais signalements agrégés par commune (#13, #35)
-    alertesDemo: "donnees-demo.json",   // exemple aux chiffres inventés, si le back n'a encore rien
+    alertesDemo: "donnees-demo.json",   // exemple aux chiffres inventés, seulement avec ?maquette=1
+    signaler: "/api/signaler",
+    alertesCommune: "/api/alertes",
+    sante: "/api/sante",
+    rafraichirMs: 60000,                // la carte se met à jour seule, quand la page est visible
     communes: "donnees/communes.json",  // tracés geoBoundaries (domaine public)
     audio: "/audio",                    // fichiers {categorie}.ogg (#17)
     delaiMs: 15000,
@@ -112,7 +121,18 @@
     encart: document.getElementById("carte-encart"),
     carteInfo: document.getElementById("carte-info"),
     carteSource: document.getElementById("carte-source"),
-    legende: document.getElementById("legende")
+    legende: document.getElementById("legende"),
+    statutBot: document.getElementById("statut-bot"),
+    etatService: document.getElementById("etat-service"),
+    listeCommunes: document.getElementById("liste-communes"),
+    signaler: document.getElementById("signaler"),
+    signalerTypes: document.getElementById("signaler-types"),
+    signalerCommune: document.getElementById("signaler-commune"),
+    signalerEnvoyer: document.getElementById("signaler-envoyer"),
+    signalerRetour: document.getElementById("signaler-retour"),
+    formCommune: document.getElementById("form-commune"),
+    communeCherchee: document.getElementById("commune-cherchee"),
+    resultatCommune: document.getElementById("resultat-commune")
   };
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -158,6 +178,50 @@
       if (!r.ok) throw new Error(url + " : " + r.status);
       return r.json();
     });
+  }
+
+  function envoyerJson(url, corps) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corps)
+    }).then(function (r) {
+      if (r.status === 429) throw new Error("trop_de_requetes");
+      if (!r.ok) throw new Error("http_" + r.status);
+      return r.json();
+    });
+  }
+
+  // ---------- Communes (les 77, mêmes identifiants que le back) ----------
+
+  // Façons courantes d'écrire une commune (copie courte de backend/communes.py).
+  var ALIAS = { calavi: "abomey-calavi", godomey: "abomey-calavi", seme: "seme-kpodji", porto: "porto-novo",
+    pn: "porto-novo", dassa: "dassa-zoume", cotonu: "cotonou", ndali: "n-dali" };
+  var indexCommunes = {};
+  var promesseCommunes = null;
+
+  function cle(t) {
+    return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function chargerCommunes() {
+    if (!promesseCommunes) {
+      promesseCommunes = charger(CONFIG.communes).then(function (geo) {
+        var tri = geo.communes.slice().sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
+        el.listeCommunes.innerHTML = tri.map(function (c) {
+          return '<option value="' + echapper(c.nom) + '"></option>';
+        }).join("");
+        geo.communes.forEach(function (c) { indexCommunes[cle(c.nom)] = c; indexCommunes[c.id] = c; });
+        Object.keys(ALIAS).forEach(function (a) { if (indexCommunes[ALIAS[a]]) indexCommunes[a] = indexCommunes[ALIAS[a]]; });
+        return geo;
+      });
+    }
+    return promesseCommunes;
+  }
+
+  function trouverCommune(texte) {
+    return indexCommunes[cle(texte || "")] || null;
   }
 
   // ---------- Conversation ----------
@@ -242,15 +306,29 @@
     });
     html += "</div>";
     if (r.categorie) {
-      html += '<button type="button" class="bouton-audio">🔊 ' + echapper(textes.boutons.ecouter_fongbe.titre) + "</button>" +
+      html += '<button type="button" class="bouton-audio" hidden>🔊 ' + echapper(textes.boutons.ecouter_fongbe.titre) + "</button>" +
         '<p class="note-audio" hidden></p>';
     }
+    if (r.categorie && r.categorie !== "aucune" && v.niveau !== "vert") {
+      html += '<button type="button" class="bouton-signaler">🚩 ' + echapper(textes.boutons.signaler.titre) + "</button>";
+    }
     return { niveau: v.niveau, html: html };
+  }
+
+  // On ne propose l'audio en fongbé que s'il existe vraiment sur le serveur (#17).
+  var audiosConnus = {};
+  function audioDisponible(categorie) {
+    if (!(categorie in audiosConnus)) {
+      audiosConnus[categorie] = fetch(CONFIG.audio + "/" + encodeURIComponent(categorie) + ".ogg", { method: "HEAD" })
+        .then(function (r) { return r.ok; }, function () { return false; });
+    }
+    return audiosConnus[categorie];
   }
 
   function brancherAudio(bulle, categorie) {
     var bouton = bulle.querySelector(".bouton-audio");
     if (!bouton) return;
+    audioDisponible(categorie).then(function (ok) { bouton.hidden = !ok; });
     var note = bulle.querySelector(".note-audio");
     function indisponible() {
       note.textContent = textes.fongbe.indisponible;
@@ -321,6 +399,7 @@
         attenteBulle.remove();
         var b = bulleBot(v.html, "verdict " + v.niveau);
         brancherAudio(b, r.categorie);
+        brancherSignalement(b, r.categorie);
       })
       .catch(function (e) {
         attenteBulle.remove();
@@ -333,6 +412,188 @@
         verrouiller(false);
         exempleChoisi = null;
       });
+  }
+
+  // ---------- Signaler depuis la conversation (comme le bouton du bot) ----------
+
+  function brancherSignalement(bulle, categorie) {
+    var bouton = bulle.querySelector(".bouton-signaler");
+    if (!bouton) return;
+    bouton.addEventListener("click", function () {
+      bouton.disabled = true;
+      var question = textes.signalement.choisir_commune;
+      var idChamp = "commune-" + Date.now();
+      var b = bulleBot('<p>' + formater(question) + '</p>' +
+        '<form novalidate><label class="visuellement-cache" for="' + idChamp + '">Ta commune</label>' +
+        '<input id="' + idChamp + '" class="saisie-commune" list="liste-communes" autocomplete="off" placeholder="Ta commune" required>' +
+        '<button type="submit">Envoyer</button></form>', "bulle-commune");
+      var form = b.querySelector("form");
+      var champ = b.querySelector("input");
+      champ.focus({ preventScroll: true });
+      form.addEventListener("submit", function (evt) {
+        evt.preventDefault();
+        var commune = trouverCommune(champ.value);
+        if (!commune) {
+          champ.setAttribute("aria-invalid", "true");
+          bulleBot("<p>" + formater(textes.signalement.autre_commune) + "</p>");
+          return;
+        }
+        champ.removeAttribute("aria-invalid");
+        Array.prototype.forEach.call(form.elements, function (x) { x.disabled = true; });
+        enregistrerSignalement(categorie, commune.id).then(function (rep) {
+          bulleBot("<p>" + formater(messageSignalement(rep)) + "</p>");
+        }, function (e) {
+          Array.prototype.forEach.call(form.elements, function (x) { x.disabled = false; });
+          bulleBot("<p>" + formater(erreurSignalement(e)) + "</p>");
+        });
+      });
+    });
+  }
+
+  function enregistrerSignalement(categorie, commune) {
+    var envoi = CONFIG.maquette
+      ? Promise.resolve({ ok: true, deja_signale: false, categorie_nom: nomCategorie(categorie),
+          commune_nom: (indexCommunes[commune] || {}).nom || commune })
+      : envoyerJson(CONFIG.signaler, { categorie: categorie, commune: commune });
+    return envoi.then(function (rep) {
+      if (!rep.deja_signale) rafraichirCarte(commune);
+      return rep;
+    });
+  }
+
+  function messageSignalement(rep) {
+    if (rep.deja_signale) return textes.signalement.deja_signale;
+    return remplir(textes.signalement.merci, { categorie_nom: rep.categorie_nom, commune: rep.commune_nom });
+  }
+
+  function erreurSignalement(e) {
+    if (e && e.message === "trop_de_requetes") return "Trop de signalements d'un coup. Réessaie dans une minute.";
+    if (e && e.message === "http_503") return "Les signalements sont fermés pour le moment. Réessaie plus tard.";
+    return "Le signalement n'est pas parti. Vérifie ta connexion et réessaie.";
+  }
+
+  // ---------- Section « Signaler une arnaque » ----------
+
+  function brancherSectionSignaler() {
+    var choisi = null;
+    Object.keys(textes.categories).filter(function (k) { return k !== "aucune"; }).forEach(function (id) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choix-type";
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = nomCategorie(id).replace(/^./, function (c) { return c.toUpperCase(); });
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(el.signalerTypes.children, function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        choisi = id;
+      });
+      el.signalerTypes.appendChild(b);
+    });
+
+    function retour(texte, classe) {
+      el.signalerRetour.className = "retour " + classe;
+      el.signalerRetour.innerHTML = formater(texte);
+    }
+
+    el.signaler.addEventListener("submit", function (evt) {
+      evt.preventDefault();
+      if (!choisi) return retour("Choisis d'abord le type d'arnaque.", "erreur");
+      var commune = trouverCommune(el.signalerCommune.value);
+      if (!commune) {
+        el.signalerCommune.setAttribute("aria-invalid", "true");
+        el.signalerCommune.focus();
+        return retour("Commune introuvable : choisis-la dans la liste.", "erreur");
+      }
+      el.signalerCommune.removeAttribute("aria-invalid");
+      el.signalerEnvoyer.disabled = true;
+      enregistrerSignalement(choisi, commune.id).then(function (rep) {
+        retour(messageSignalement(rep), "ok");
+        afficherCommune(commune.id);
+      }, function (e) {
+        retour(erreurSignalement(e), "erreur");
+      }).then(function () { el.signalerEnvoyer.disabled = false; });
+    });
+  }
+
+  // ---------- Section « Ce qui circule dans ta commune » ----------
+
+  function brancherSectionCommune() {
+    el.formCommune.addEventListener("submit", function (evt) {
+      evt.preventDefault();
+      var commune = trouverCommune(el.communeCherchee.value);
+      if (!commune) {
+        el.communeCherchee.setAttribute("aria-invalid", "true");
+        el.resultatCommune.innerHTML = '<p class="panneau-texte">Commune introuvable : choisis-la dans la liste.</p>';
+        return;
+      }
+      el.communeCherchee.removeAttribute("aria-invalid");
+      afficherCommune(commune.id);
+    });
+  }
+
+  function afficherCommune(id) {
+    var c = indexCommunes[id];
+    if (!c) return;
+    el.communeCherchee.value = c.nom;
+    if (CONFIG.maquette) {
+      el.resultatCommune.innerHTML = '<p class="panneau-texte">Mode maquette : pas de données en direct.</p>';
+      return;
+    }
+    el.resultatCommune.innerHTML = '<p class="panneau-texte">Chargement…</p>';
+    charger(CONFIG.alertesCommune + "?commune=" + encodeURIComponent(id)).then(function (d) {
+      var html = "<h3>" + echapper(d.nom) + "</h3>";
+      if (d.alertes.length) {
+        d.alertes.forEach(function (a) {
+          html += '<div class="alerte-commune"><p><strong>⚠️ Alerte : ' + echapper(a.nom) + "</strong><br>" +
+            a.signalements + " signalements ces dernières " + d.fenetre_h + " h.</p>" +
+            (a.question_a_poser ? '<p class="question">Si on te contacte, demande : <em>« ' + echapper(a.question_a_poser) + " »</em></p>" : "") +
+            "</div>";
+        });
+      } else {
+        html += '<p class="calme-commune">Aucune alerte en ce moment. Une alerte s\'affiche dès que ' + d.seuil +
+          " personnes signalent la même arnaque en " + d.fenetre_h + " h.</p>";
+      }
+      var cles = Object.keys(d.semaine).sort(function (a, b) { return d.semaine[b] - d.semaine[a]; });
+      if (cles.length) {
+        html += "<p>Ces 7 derniers jours :</p><ul class=\"semaine-commune\">" + cles.map(function (k) {
+          return "<li><span>" + echapper(nomCategorie(k)) + "</span><b>" + d.semaine[k] + "</b></li>";
+        }).join("") + "</ul>";
+      } else {
+        html += "<p>Aucun signalement ces 7 derniers jours.</p>";
+      }
+      html += '<p><button type="button" class="bouton-lien" data-voir-carte>Voir sur la carte</button></p>';
+      el.resultatCommune.innerHTML = html;
+      el.resultatCommune.querySelector("[data-voir-carte]").addEventListener("click", function () {
+        if (carte.parId[id]) choisirCommune(id);
+        document.getElementById("carte").scrollIntoView({ behavior: mouvementReduit ? "auto" : "smooth" });
+      });
+    }, function (e) {
+      el.resultatCommune.innerHTML = '<p class="panneau-texte">' + (e && /503/.test(e.message)
+        ? "Les signalements ne sont pas disponibles pour le moment."
+        : "Impossible de charger ta commune. Vérifie ta connexion et réessaie.") + "</p>";
+    });
+  }
+
+  // ---------- Voyants d'état ----------
+
+  function voyant(noeud, etat, texte) {
+    if (!noeud) return;
+    noeud.classList.remove("etat-ok", "etat-degrade", "etat-panne");
+    noeud.classList.add("etat-" + etat);
+    noeud.lastElementChild.textContent = texte;
+  }
+
+  function verifierSante() {
+    if (CONFIG.maquette) return;
+    charger(CONFIG.sante).then(function (s) {
+      voyant(el.statutBot, s.ia ? "ok" : "degrade", s.ia ? "en ligne" : "en ligne · mode simple, sans IA");
+      if (s.ia && s.signalements) voyant(el.etatService, "ok", "Tous les services fonctionnent");
+      else if (!s.signalements) voyant(el.etatService, "degrade", "Vérification en ligne · signalements fermés pour le moment");
+      else voyant(el.etatService, "degrade", "En ligne · vérification en mode simple (sans IA)");
+    }, function () {
+      voyant(el.statutBot, "panne", "hors ligne");
+      voyant(el.etatService, "panne", "Service injoignable pour le moment");
+    });
   }
 
   function ajusterHauteur() {
@@ -556,71 +817,73 @@
     });
   }
 
-  // Vrais signalements s'il y en a ; sinon l'exemple, toujours étiqueté « Chiffres inventés ».
-  function nbVrais() {
-    var v = carte.sources.vrais;
-    return v ? v.communes.length : 0;
+  // Vrais signalements, même quand il n'y en a encore aucun. L'exemple aux chiffres inventés
+  // n'apparaît qu'en mode maquette (?maquette=1), toujours étiqueté.
+  function heure(d) {
+    return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   }
 
-  function afficherSource(source) {
-    var d = carte.sources[source];
+  function afficherSource() {
+    var source = CONFIG.maquette ? "demo" : "vrais";
+    var d = carte.sources[source] || { communes: [] };
     carte.source = source;
     carte.periode = d.periode_jours || 7;
     carte.signalements = {};
     d.communes.forEach(function (c) { carte.signalements[c.id] = c.signalements || {}; });
 
-    var html, bascule = null;
-    if (source === "vrais") {
-      html = '<span class="etiquette etiquette-vraie">Vrais signalements</span> ' +
-        "Envoyés au bot sans nom ni numéro, sur les " + carte.periode + " derniers jours.";
-      if (carte.sources.demo) bascule = { vers: "demo", libelle: "Voir l'exemple de démo" };
+    var html;
+    if (source === "demo") {
+      html = '<span class="etiquette">Chiffres inventés</span> Mode maquette : aucun vrai signalement n\'est affiché.';
+    } else if (!carte.sources.vrais) {
+      html = "Les signalements ne sont pas disponibles pour le moment. La carte se mettra à jour toute seule.";
     } else {
-      html = '<span class="etiquette">Chiffres inventés</span> ';
-      if (CONFIG.maquette) html += "pour la démo. Aucun vrai signalement n'est affiché.";
-      else if (!carte.sources.vrais) html += "pour la démo. Les vrais signalements ne sont pas disponibles pour le moment.";
-      else if (!nbVrais()) html += "Pas encore de vrai signalement " + periode() + " : voici un exemple pour la démo.";
-      else {
-        html += "Exemple pour la démo.";
-        bascule = { vers: "vrais", libelle: "Revenir aux vrais signalements" };
+      var total = d.communes.reduce(function (t, c) {
+        return t + Object.keys(c.signalements || {}).reduce(function (u, k) { return u + (+c.signalements[k] || 0); }, 0);
+      }, 0);
+      html = '<span class="en-direct"><span class="pastille-etat" aria-hidden="true"></span>En direct</span> ';
+      if (!total) {
+        html += "Aucun signalement " + periode() + " pour l'instant. " +
+          '<a href="#signaler">Signale une arnaque</a> : elle apparaîtra ici.';
+      } else {
+        var nc = d.communes.length;
+        html += total + " signalement" + (total > 1 ? "s" : "") + " dans " + nc + " commune" + (nc > 1 ? "s" : "") +
+          " " + periode() + ", sans nom ni numéro. Mis à jour à " + heure(new Date()) + ".";
       }
     }
     el.carteSource.innerHTML = html;
-    if (bascule) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "bouton-lien";
-      b.textContent = bascule.libelle;
-      b.addEventListener("click", function () { afficherSource(bascule.vers); colorerCarte(); });
-      el.carteSource.appendChild(document.createTextNode(" "));
-      el.carteSource.appendChild(b);
-    }
   }
 
   function chargerSignalements() {
-    function vrais() {
-      if (CONFIG.maquette) return Promise.resolve(null);
-      return charger(CONFIG.alertes).then(function (d) {
-        return d && Array.isArray(d.communes) ? d : null;
-      }, function (e) {
-        console.warn("[VigiBénin] signalements indisponibles, exemple affiché :", e.message);
-        return null;
-      });
+    if (CONFIG.maquette) {
+      return charger(CONFIG.alertesDemo).then(function (d) { carte.sources = { demo: d }; });
     }
-    function demo() {
-      return charger(CONFIG.alertesDemo).catch(function () { return null; });
-    }
-    return Promise.all([vrais(), demo()]).then(function (res) {
-      carte.sources = { vrais: res[0], demo: res[1] };
-      if (!res[0] && !res[1]) throw new Error("aucune source de signalements");
+    return charger(CONFIG.alertes).then(function (d) {
+      carte.sources = { vrais: d && Array.isArray(d.communes) ? d : null };
+    }, function (e) {
+      console.warn("[VigiBénin] signalements indisponibles :", e.message);
+      carte.sources = { vrais: null };
+    });
+  }
+
+  // Après un signalement, ou toutes les minutes : nouvelles couleurs, même commune choisie.
+  function rafraichirCarte(communeAMontrer) {
+    if (!carte.communes.length) return Promise.resolve();
+    return chargerSignalements().then(function () {
+      afficherSource();
+      if (communeAMontrer && carte.parId[communeAMontrer]) carte.choisie = communeAMontrer;
+      colorerCarte();
     });
   }
 
   function chargerCarte() {
-    return Promise.all([charger(CONFIG.communes), chargerSignalements()]).then(function (res) {
-      afficherSource(nbVrais() || !carte.sources.demo ? "vrais" : "demo");
+    return Promise.all([chargerCommunes(), chargerSignalements()]).then(function (res) {
+      afficherSource();
       dessinerCarte(res[0]);
       dessinerFiltres();
       colorerCarte();
+      if (!CONFIG.maquette) {
+        setInterval(function () { if (!document.hidden) rafraichirCarte(); }, CONFIG.rafraichirMs);
+      }
     }).catch(function (e) {
       console.error("[VigiBénin]", e);
       el.carteInfo.textContent = "La carte n'a pas pu se charger. Recharge la page dans quelques minutes.";
@@ -637,6 +900,9 @@
     textes = t;
     brancherSaisie();
     verrouiller(false);
+    brancherSectionSignaler();
+    brancherSectionCommune();
+    verifierSante();
     return chargerCarte();
   }).catch(function (e) {
     console.error("[VigiBénin]", e);
