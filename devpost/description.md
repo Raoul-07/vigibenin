@@ -1,7 +1,7 @@
 # Page Devpost : brouillon (#20)
 
 > Brouillon à relire par l'équipe avant de le coller sur Devpost. Le texte est en **anglais** (jury international).
-> Les passages `[À COMPLÉTER]` restants : *What we learned* (une phrase par personne).
+> Plus aucun passage `[À COMPLÉTER]` : le texte est prêt à coller sur Devpost.
 > Les champs Devpost sont indiqués en commentaire `<!-- … -->`.
 
 ---
@@ -105,9 +105,13 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 
 ## What we learned
 
-- **Darel:** The safeguards that held best were the ones that don't trust the model: when a scam slipped through as 🟢, a ten-line deterministic rule fixed it more reliably than rewording the prompt would have.
-
-`[À COMPLÉTER par l'équipe : une phrase par personne]`
+- **Don't make the model the last line of defence.** The safeguards that held best were the ones that don't trust the model. When a scam slipped through as 🟢, a ten-line deterministic rule fixed it more reliably than rewording the prompt would have.
+- **Measure first, then fix.** Writing 59 labelled test messages before tuning anything meant every change came with a number. It also showed us that degraded mode alone (rules, no AI) already gets the category right on 54 of 59 messages.
+- **Privacy promises have to match the code.** Our first plan was to store only hashed phone numbers, until we realised that alerts can't be sent to a hash. We changed the design and rewrote the bot's privacy text so it never promises more than the code does.
+- **Being honest beats looking finished.** We changed "Forward it on WhatsApp" to "Paste the message here" because no bot is live yet, and the Fon audio button says the recordings aren't ready instead of faking them with a synthetic voice. A wrong safety message is worse than none.
+- **Production is different from localhost.** Behind our host's proxy, every visitor looked like the same IP, so one person could use up the whole AI quota. We only found this once the app was deployed, and fixed it by reading the visitor IP from the header the proxy sets.
+- **Design for the person who isn't online.** Studying existing anti-scam tools showed that almost all of them assume a smartphone or a bank account. That changed how we see the problem, and it led to the USSD "circuit breaker" idea for basic phones.
+- **Five people, one main branch.** Short-lived branches, a pull request for every change and a code freeze before the deadline let five of us work in parallel without breaking the live demo.
 
 ## What's next
 
