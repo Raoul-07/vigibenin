@@ -19,7 +19,8 @@
   var CONFIG = {
     api: "/api/analyser",
     textes: "/contenu/reponses.json",
-    alertes: "donnees-demo.json",       // à remplacer par la route agrégée du back (#13)
+    alertes: "/api/signalements",       // vrais signalements agrégés par commune (#13, #35)
+    alertesDemo: "donnees-demo.json",   // exemple aux chiffres inventés, si le back n'a encore rien
     communes: "donnees/communes.json",  // tracés geoBoundaries (domaine public)
     audio: "/audio",                    // fichiers {categorie}.ogg (#17)
     delaiMs: 15000,
@@ -110,6 +111,7 @@
     carte: document.getElementById("carte-benin"),
     encart: document.getElementById("carte-encart"),
     carteInfo: document.getElementById("carte-info"),
+    carteSource: document.getElementById("carte-source"),
     legende: document.getElementById("legende")
   };
 
@@ -370,13 +372,19 @@
 
   // ---------- Carte des arnaques (lecture seule, agrégée) ----------
 
-  var carte = { communes: [], parId: {}, signalements: {}, filtre: "tout", choisie: null };
+  // sources : { vrais, demo } ; vrais = réponse de /api/signalements, ou null si elle a échoué.
+  var carte = { communes: [], parId: {}, signalements: {}, filtre: "tout", choisie: null,
+    sources: {}, source: "demo", periode: 7 };
+
+  function periode() {
+    return carte.periode === 7 ? "cette semaine" : "ces " + carte.periode + " derniers jours";
+  }
 
   function compter(id, filtre) {
     var s = carte.signalements[id];
     if (!s) return 0;
-    if (filtre !== "tout") return s[filtre] || 0;
-    return Object.keys(s).reduce(function (t, k) { return t + s[k]; }, 0);
+    if (filtre !== "tout") return +s[filtre] || 0;
+    return Object.keys(s).reduce(function (t, k) { return t + (+s[k] || 0); }, 0);
   }
 
   function palier(n) {
@@ -395,9 +403,9 @@
     var n = compter(id, carte.filtre);
     var html = "<strong>" + echapper(c.nom) + "</strong><br>";
     if (!n) {
-      html += carte.filtre === "tout" ? "Aucun signalement cette semaine." : "Aucun signalement de ce type cette semaine.";
+      html += (carte.filtre === "tout" ? "Aucun signalement " : "Aucun signalement de ce type ") + periode() + ".";
     } else {
-      html += n + " signalement" + (n > 1 ? "s" : "") + " cette semaine";
+      html += n + " signalement" + (n > 1 ? "s" : "") + " " + periode();
       if (carte.filtre === "tout") html += ", surtout : " + echapper(nomCategorie(principale(id)));
       html += ".";
     }
@@ -526,7 +534,7 @@
 
     if (carte.choisie) choisirCommune(carte.choisie);
     else if (classement.length) choisirCommune(classement[0].c.id);
-    else el.carteInfo.textContent = "Aucun signalement de ce type cette semaine.";
+    else el.carteInfo.textContent = (carte.filtre === "tout" ? "Aucun signalement " : "Aucun signalement de ce type ") + periode() + ".";
   }
 
   function dessinerFiltres() {
@@ -548,9 +556,68 @@
     });
   }
 
+  // Vrais signalements s'il y en a ; sinon l'exemple, toujours étiqueté « Chiffres inventés ».
+  function nbVrais() {
+    var v = carte.sources.vrais;
+    return v ? v.communes.length : 0;
+  }
+
+  function afficherSource(source) {
+    var d = carte.sources[source];
+    carte.source = source;
+    carte.periode = d.periode_jours || 7;
+    carte.signalements = {};
+    d.communes.forEach(function (c) { carte.signalements[c.id] = c.signalements || {}; });
+
+    var html, bascule = null;
+    if (source === "vrais") {
+      html = '<span class="etiquette etiquette-vraie">Vrais signalements</span> ' +
+        "Envoyés au bot sans nom ni numéro, sur les " + carte.periode + " derniers jours.";
+      if (carte.sources.demo) bascule = { vers: "demo", libelle: "Voir l'exemple de démo" };
+    } else {
+      html = '<span class="etiquette">Chiffres inventés</span> ';
+      if (CONFIG.maquette) html += "pour la démo. Aucun vrai signalement n'est affiché.";
+      else if (!carte.sources.vrais) html += "pour la démo. Les vrais signalements ne sont pas disponibles pour le moment.";
+      else if (!nbVrais()) html += "Pas encore de vrai signalement " + periode() + " : voici un exemple pour la démo.";
+      else {
+        html += "Exemple pour la démo.";
+        bascule = { vers: "vrais", libelle: "Revenir aux vrais signalements" };
+      }
+    }
+    el.carteSource.innerHTML = html;
+    if (bascule) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton-lien";
+      b.textContent = bascule.libelle;
+      b.addEventListener("click", function () { afficherSource(bascule.vers); colorerCarte(); });
+      el.carteSource.appendChild(document.createTextNode(" "));
+      el.carteSource.appendChild(b);
+    }
+  }
+
+  function chargerSignalements() {
+    function vrais() {
+      if (CONFIG.maquette) return Promise.resolve(null);
+      return charger(CONFIG.alertes).then(function (d) {
+        return d && Array.isArray(d.communes) ? d : null;
+      }, function (e) {
+        console.warn("[VigiBénin] signalements indisponibles, exemple affiché :", e.message);
+        return null;
+      });
+    }
+    function demo() {
+      return charger(CONFIG.alertesDemo).catch(function () { return null; });
+    }
+    return Promise.all([vrais(), demo()]).then(function (res) {
+      carte.sources = { vrais: res[0], demo: res[1] };
+      if (!res[0] && !res[1]) throw new Error("aucune source de signalements");
+    });
+  }
+
   function chargerCarte() {
-    return Promise.all([charger(CONFIG.communes), charger(CONFIG.alertes)]).then(function (res) {
-      res[1].communes.forEach(function (c) { carte.signalements[c.id] = c.signalements; });
+    return Promise.all([charger(CONFIG.communes), chargerSignalements()]).then(function (res) {
+      afficherSource(nbVrais() || !carte.sources.demo ? "vrais" : "demo");
       dessinerCarte(res[0]);
       dessinerFiltres();
       colorerCarte();

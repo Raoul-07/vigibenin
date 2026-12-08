@@ -573,7 +573,19 @@ button { font: inherit; cursor: pointer; }
 .filtre .tuile-icone { width: 32px; height: 32px; background: var(--jaune); color: var(--vert-fonce); }
 .filtre:hover { border-color: var(--vert); }
 .filtre[aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: var(--blanc); }
-.note-fictif { align-items: center; }
+.note-fictif { display: block; }
+.note-fictif .etiquette { margin-right: .3rem; }
+.etiquette-vraie { background: var(--vert); color: var(--blanc); }
+.bouton-lien {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vert);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 .carte-figure {
   margin: 0;
