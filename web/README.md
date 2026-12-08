@@ -52,14 +52,40 @@ La section `#vision` (« Demain : même sans smartphone ») montre la vision dé
 - **Clavier :** Tab jusqu'aux touches (Entrée les active), ou focus sur l'écran puis `0-9`, `*`, `#`, Entrée (touche verte), Retour arrière (touche rouge). L'écran est lu par les lecteurs d'écran ; le compte à rebours et la durée de l'appel ne le sont pas, pour ne pas parler chaque seconde.
 - `prefers-reduced-motion` : le curseur ne clignote pas.
 
+## Scène d'accueil en 3D (`scene.js`)
+
+La une est une scène pilotée par le défilement : le défilement sert de tête de lecture (0 en haut, 1 à la fin de la section, haute de 460vh, dont le contenu reste collé à l'écran).
+
+| Avancement | Ce qu'on voit |
+|---|---|
+| 0 | Le zem démarre tout seul à l'arrivée (moteur qui tremble, fumée, feu arrière) ; le titre dans un panneau en verre dépoli |
+| 0 → 0,30 | Il roule vers l'horizon, la route défile, les maisons s'écartent |
+| 0,22 → 0,40 | La caméra monte au ciel |
+| 0,34 → 0,58 | Le globe descend (« Au Bénin, l'argent passe par le Mobile Money ») |
+| 0,58 → 0,76 | Zoom sur le Bénin |
+| 0,70 → 0,95 | Le Bénin se détache en relief, les communes les plus touchées montent en colonnes ; lien vers la carte |
+
+- **Vidéo d'abord, code en secours.** Si `video/zem.mp4` est entièrement chargée moins de **5 s** après le début du chargement de la page, elle remplace la rue dessinée : elle joue 1,2 s (le démarrage), puis son temps suit le défilement. Sinon (fichier absent, réseau lent), la rue dessinée en code (SVG + perspective CSS) reste pour toute la visite. Pas de vidéo non plus si le téléphone est en mode **économie de données**.
+- **Préparer la vidéo** (8 s, 16:9) pour qu'on puisse la parcourir au défilement sans saccades : une image clé toutes les 6 images, pas de son, ~1 Mo.
+  ```bash
+  ffmpeg -i flow.mp4 -an -vf "scale=960:-2,fps=24" -c:v libx264 -crf 28 -preset slow -g 6 -pix_fmt yuv420p -movflags +faststart web/video/zem.mp4
+  ```
+  Prompt utilisé dans Flow : *Cinematic, photorealistic 3D animation. Golden hour on a red-dirt street in Cotonou, Benin, with ochre houses and palm trees. A zemidjan motorcycle taxi driver in a yellow shirt and red helmet starts the engine […] rides off down the street away from the camera. The camera follows […] then cranes up into the open sky […]. No text, no logos, no brand names, no license plates.*
+- **Globe** : `donnees/globe.json` (15 Ko), déjà projeté. Pour le refaire : `python3 web/donnees/globe.py ne_110m_land.geojson ne_110m_admin_0_countries.geojson`.
+- **Chiffres** : les mêmes que la carte (`/api/signalements`, sinon `donnees-demo.json`), avec la même étiquette honnête (« Vrais signalements » ou « Chiffres inventés »).
+- **Mouvement** : seulement `transform` et `opacity`, écrits dans des variables CSS une fois par image ; la tête de lecture suit le doigt 1 pour 1, avec un lissage court qui absorbe les crans de la molette.
+- **Réduire les animations** (`prefers-reduced-motion`) ou **pas de JS** : une seule image fixe (la rue, le zem à l'arrêt, le titre), section de hauteur normale. **Transparence réduite** : panneaux pleins au lieu du verre dépoli.
+- **Clavier et lecteurs d'écran** : le titre reste toujours lisible ; les textes des étapes suivantes ne sont lus (et leur lien atteignable) que lorsqu'ils sont à l'écran. Un lien « Passer l'animation » saute directement à la suite.
+
 ## Sources et licences
 
 | Fichier | Source | Licence |
 |---|---|---|
-| `images/zem-calavi-*.jpg` | [Zémidjan Abomey Calavi](https://commons.wikimedia.org/wiki/File:Z%C3%A9midjan_Abomey_Calavi.jpg), Oloudare king | CC BY-SA 4.0 |
 | `images/zem-porto-novo.jpg` | [Zemidjan Porto Novo](https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg), Oloudare king | CC BY-SA 4.0 |
 | `images/amazone.jpg` | [Monument de l'Amazone au Benin](https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg), Alfrednadjere | CC BY-SA 4.0 |
 | `donnees/communes.json` | [geoBoundaries](https://www.geoboundaries.org) BEN ADM2 (Map Maker Ltd., Stanford Earthworks) | Domaine public |
+| `donnees/globe.json` | [Natural Earth](https://www.naturalearthdata.com) 1:110m, terres et pays, projeté par `donnees/globe.py` | Domaine public |
+| `video/zem.mp4` | Générée par IA avec Google Flow (Veo), prompt ci-dessus ; créditée sur la page quand elle s'affiche | Vidéo générée par l'équipe |
 
 Les photos ont été réduites et compressées. Les crédits sont affichés en bas de la page, comme l'exige la licence CC BY-SA. Les tracés ont été simplifiés (Douglas-Peucker), et les noms de communes accentués à la main.
 

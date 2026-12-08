@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#0d4f3c">
   <title>VigiBénin : vérifie un message suspect avant d'envoyer</title>
   <meta name="description" content="Arnaque Mobile Money, fausse bourse, faux emploi : colle le message, VigiBénin te dit si c'est une arnaque et quelle question poser. En français et en fongbé. Rien n'est enregistré.">
-  <link rel="preload" as="image" href="images/zem-calavi-800.jpg" imagesrcset="images/zem-calavi-800.jpg 800w, images/zem-calavi-1600.jpg 1600w" imagesizes="100vw">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -53,22 +52,71 @@
   </header>
 
   <main id="haut">
-    <!-- 1. Une : la photo + la carte verte -->
-    <section class="une" aria-labelledby="titre-une">
-      <picture>
-        <source media="(min-width: 800px)" srcset="images/zem-calavi-1600.jpg">
-        <img class="une-photo" src="images/zem-calavi-800.jpg" width="1600" height="1280"
-          alt="Un zémidjan et son passager sur une moto rouge, devant une maison ocre à Abomey-Calavi." fetchpriority="high">
-      </picture>
-      <div class="conteneur une-grille">
-        <div class="une-carte">
-          <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> Mobile Money, bourses, emplois, visas</p>
-          <h1 id="titre-une">Vérifie <b>avant d'envoyer</b></h1>
-          <p>Un message te demande ton code, de l'argent ou tes papiers&nbsp;? Colle-le ici. On te dit si c'est une arnaque, et quelle question poser pour la démasquer.</p>
-          <a class="bouton-jaune" href="#verifier"><svg width="26" height="10"><use href="#i-fleche"/></svg> Vérifier un message</a>
+    <!-- 1. Scène d'accueil en 3D, pilotée par le défilement (scene.js) :
+         le zem démarre, la caméra monte au ciel, le globe descend, le Bénin se détache avec ses signalements.
+         Vidéo (web/video/zem.mp4) prioritaire si elle est prête en 5 s ; sinon la rue dessinée ici prend le relais.
+         « Réduire les animations » ou pas de JS : une seule image fixe, avec le titre. -->
+    <section class="scene" id="scene" aria-labelledby="titre-une">
+      <div class="scene-colle">
+        <div class="rue" aria-hidden="true">
+          <div class="ciel"><span class="soleil"></span><span class="nuage n1"></span><span class="nuage n2"></span></div>
+          <svg class="rue-loin" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice">
+            <path fill="#d9a25f" d="M0 420V300h60v-40h90v40h40v-70h110v70h70v-30h80v30h60v-50h120v50h90v-20h70v20h90v-60h100v60h80v-35h90v35h60v-55h110v55h70v-25h90v25h110v120Z"/>
+            <g fill="#3f5a3a"><path d="M210 300c2-40 6-70 4-110M214 190c-30-10-55 0-70 18 25-6 45-8 70-18Zm0 0c25-14 55-12 72 4-26-2-48-2-72-4Zm0 0c-8-22-30-34-52-34 20 10 36 20 52 34Zm0 0c10-24 34-34 56-30-22 8-40 16-56 30Z" stroke="#3f5a3a" stroke-width="7"/><path d="M1330 300c-2-40-6-80-2-125M1328 175c-30-10-55 0-70 18 25-6 45-8 70-18Zm0 0c25-14 55-12 72 4-26-2-48-2-72-4Zm0 0c-8-22-30-34-52-34 20 10 36 20 52 34Zm0 0c10-24 34-34 56-30-22 8-40 16-56 30Z" stroke="#3f5a3a" stroke-width="7"/></g>
+          </svg>
+          <svg class="rue-maisons" viewBox="0 0 1600 600" preserveAspectRatio="none">
+            <g class="cote-gauche"><path fill="#c46a32" d="M-40 600V250l330 90v260Z"/><path fill="#a9552a" d="M-40 250l330 90-10-30-330-95Z"/><path fill="#7a3a1d" d="M60 600V380l70 18v202ZM180 460l60 15v45l-60-15Z"/></g>
+            <g class="cote-droit"><path fill="#d0783c" d="M1640 600V240l-330 100v260Z"/><path fill="#b25e2e" d="M1640 240l-330 100 10-30 330-100Z"/><path fill="#7a3a1d" d="M1540 600V370l-70 20v210ZM1420 455l-60 16v46l60-16Z"/></g>
+          </svg>
+          <div class="sol"></div>
+          <div class="route"></div>
+          <div class="zem">
+            <svg class="zem-corps" viewBox="0 0 200 260">
+              <ellipse cx="100" cy="250" rx="62" ry="8" fill="rgba(40,20,10,.35)"/>
+              <path d="M34 112h132" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="30" cy="96" r="7" fill="#3a3a3a"/><circle cx="170" cy="96" r="7" fill="#3a3a3a"/>
+              <path d="M34 106 30 96M166 106l4-10" stroke="#3a3a3a" stroke-width="3"/>
+              <rect x="86" y="168" width="28" height="82" rx="12" fill="#1d1d1d"/>
+              <rect x="118" y="188" width="30" height="9" rx="4.5" fill="#9aa0a4"/>
+              <ellipse cx="100" cy="150" rx="42" ry="17" fill="#2c2c2c"/>
+              <rect x="78" y="158" width="44" height="22" rx="8" fill="#b3261e"/>
+              <rect class="zem-feu" x="89" y="162" width="22" height="7" rx="3.5" fill="#ff453a"/>
+              <rect x="60" y="132" width="20" height="62" rx="9" fill="#2b3a55"/><rect x="120" y="132" width="20" height="62" rx="9" fill="#2b3a55"/>
+              <rect x="56" y="188" width="26" height="12" rx="5" fill="#3b2a1e"/><rect x="118" y="188" width="26" height="12" rx="5" fill="#3b2a1e"/>
+              <path d="M66 74 38 108M134 74l28 34" stroke="#f2c230" stroke-width="15" stroke-linecap="round"/>
+              <circle cx="36" cy="110" r="7" fill="#6b3f24"/><circle cx="164" cy="110" r="7" fill="#6b3f24"/>
+              <path d="M62 70Q100 56 138 70l6 70q-44 14-88 0Z" fill="#f2c230"/>
+              <path d="M100 66v76" stroke="#d9a91c" stroke-width="3"/>
+              <rect x="91" y="50" width="18" height="16" rx="5" fill="#6b3f24"/>
+              <circle cx="100" cy="36" r="26" fill="#c62828"/><path d="M82 26a22 22 0 0 1 26-12" stroke="#ff8a80" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <span class="fumee f1"></span><span class="fumee f2"></span><span class="fumee f3"></span>
+          </div>
         </div>
+        <video class="scene-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
+        <div class="globe" aria-hidden="true"><svg class="globe-svg" viewBox="-215 -215 430 430"></svg></div>
+        <div class="benin3d" aria-hidden="true"><div class="benin-plan"></div></div>
+
+        <div class="scene-texte etape-1">
+          <div class="une-carte verre">
+            <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> Mobile Money, bourses, emplois, visas</p>
+            <h1 id="titre-une">Vérifie <b>avant d'envoyer</b></h1>
+            <p>Un message te demande ton code, de l'argent ou tes papiers&nbsp;? Colle-le ici. On te dit si c'est une arnaque, et quelle question poser pour la démasquer.</p>
+            <a class="bouton-jaune" href="#verifier"><svg width="26" height="10"><use href="#i-fleche"/></svg> Vérifier un message</a>
+          </div>
+        </div>
+        <div class="scene-texte etape-2" aria-hidden="true">
+          <p class="scene-gros">Au Bénin, l'argent passe par le Mobile Money. <b>Les arnaques aussi.</b></p>
+        </div>
+        <div class="scene-texte etape-3" aria-hidden="true">
+          <p class="scene-gros">La première victime <b>protège les suivantes.</b></p>
+          <p class="scene-source" id="scene-source"></p>
+          <a class="bouton-jaune" href="#carte" tabindex="-1"><svg width="26" height="10"><use href="#i-fleche"/></svg> Voir la carte</a>
+        </div>
+        <p class="scene-indice" aria-hidden="true">Fais défiler <span>↓</span></p>
+        <a class="scene-passer" href="#comment">Passer l'animation</a>
+        <p class="scene-credit" hidden>Vidéo générée avec Google Flow (IA)</p>
       </div>
-      <div class="bord-dechire" aria-hidden="true"></div>
     </section>
 
     <!-- 2. Ce que tu peux faire -->
@@ -255,10 +303,10 @@
       <div class="credits" id="credits">
         <h2>Crédits</h2>
         <p>Photos (Wikimedia Commons, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, réduites) :
-          <a href="https://commons.wikimedia.org/wiki/File:Z%C3%A9midjan_Abomey_Calavi.jpg">Zémidjan Abomey Calavi</a> et
           <a href="https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg">Zemidjan Porto Novo</a> par Oloudare king ;
           <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg">Monument de l'Amazone au Benin</a> par Alfrednadjere.</p>
         <p>Carte : <a href="https://www.geoboundaries.org">geoBoundaries</a> (Map Maker Ltd., Stanford Earthworks), domaine public, tracés simplifiés.</p>
+        <p>Globe : <a href="https://www.naturalearthdata.com">Natural Earth</a>, domaine public. Animation d'accueil dessinée en code ; la vidéo du zem, quand elle s'affiche, est générée par IA avec Google Flow.</p>
       </div>
     </div>
     <div class="pied-bande">
@@ -275,5 +323,6 @@
 
   <script src="app.js"></script>
   <script src="ussd.js"></script>
+  <script src="scene.js"></script>
 </body>
 </html>
