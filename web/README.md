@@ -66,9 +66,9 @@ La une est une scène pilotée par le défilement : le défilement sert de tête
 | 0,70 → 0,95 | Le Bénin se détache en relief, les communes les plus touchées montent en colonnes ; lien vers la carte |
 
 - **Vidéo d'abord, code en secours.** Si `video/zem.mp4` est entièrement chargée moins de **5 s** après le début du chargement de la page, elle remplace la rue dessinée : elle joue 1,2 s (le démarrage), puis son temps suit le défilement. Sinon (fichier absent, réseau lent), la rue dessinée en code (SVG + perspective CSS) reste pour toute la visite. Pas de vidéo non plus si le téléphone est en mode **économie de données**.
-- **Préparer la vidéo** (8 s, 16:9) pour qu'on puisse la parcourir au défilement sans saccades : une image clé toutes les 6 images, pas de son, ~1 Mo.
+- **Préparer la vidéo** (8 s, 16:9) pour qu'on puisse la parcourir au défilement sans saccades : une image clé toutes les 8 images, pas de son : 1,1 Mo (contre 7,3 Mo en sortie de Flow), pour tenir les 5 s sur une connexion mobile moyenne.
   ```bash
-  ffmpeg -i flow.mp4 -an -vf "scale=960:-2,fps=24" -c:v libx264 -crf 28 -preset slow -g 6 -pix_fmt yuv420p -movflags +faststart web/video/zem.mp4
+  ffmpeg -i flow.mp4 -an -vf "scale=854:-2,fps=24" -c:v libx264 -crf 31 -preset veryslow -g 8 -pix_fmt yuv420p -movflags +faststart web/video/zem.mp4
   ```
   Prompt utilisé dans Flow : *Cinematic, photorealistic 3D animation. Golden hour on a red-dirt street in Cotonou, Benin, with ochre houses and palm trees. A zemidjan motorcycle taxi driver in a yellow shirt and red helmet starts the engine […] rides off down the street away from the camera. The camera follows […] then cranes up into the open sky […]. No text, no logos, no brand names, no license plates.*
 - **Globe** : `donnees/globe.json` (15 Ko), déjà projeté. Pour le refaire : `python3 web/donnees/globe.py ne_110m_land.geojson ne_110m_admin_0_countries.geojson`.
