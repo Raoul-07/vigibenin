@@ -1,7 +1,7 @@
 # Page Devpost : brouillon (#20)
 
 > Brouillon à relire par l'équipe avant de le coller sur Devpost. Le texte est en **anglais** (jury international).
-> Les passages `[À COMPLÉTER]` attendent : la vidéo (#19).
+> Les passages `[À COMPLÉTER]` restants : *What we learned* (une phrase par personne).
 > Les champs Devpost sont indiqués en commentaire `<!-- … -->`.
 
 ---
@@ -133,7 +133,7 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 
 - **Web demo:** https://vigibenin.onrender.com (if the first load is slow, the free server is waking up: wait about a minute)
 - **Bot conversation without an account:** `python -m backend.simulateur` (see *Run locally*) plays the whole scenario: subscribe, two reports, alert, STOP.
-- **Video (2–3 min):** `[À COMPLÉTER (#19)]`
+- **Video (2 min 12):** https://youtu.be/c_Bo8LXOWI4
 - **Source code:** https://github.com/Raoul-07/vigibenin `[le dépôt est PRIVÉ : le rendre public (Raoul, admin) ou donner un accès au jury, pendant toute la période de jugement]`
 
 **Run locally:**
@@ -157,6 +157,7 @@ All project code, texts, the taxonomy and the test messages were written by the 
 - **Intro video:** generated with Google Flow (AI), credited on screen when it plays.
 - **Photos:** Wikimedia Commons, CC BY-SA 4.0: "Zemidjan Porto Novo" by Oloudare king; "Monument de l'Amazone au Benin" by Alfrednadjere. Resized; credited on the page.
 - **AI:** `openai/gpt-oss-120b` via Groq is the classifier in the demo (Claude via the Anthropic API is also supported). The team also used Claude Code as a coding and review assistant.
+- **Demo video voice-over:** synthetic voice (Kokoro, open source). Shots are screen recordings of the real site and of our bot simulator; all messages, numbers and reports shown are made up.
 
 All test messages are synthetic: fake numbers, `.example` links, no real accounts or third-party systems.
 
