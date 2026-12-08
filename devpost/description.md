@@ -1,7 +1,7 @@
 # Page Devpost : brouillon (#20)
 
 > Brouillon à relire par l'équipe avant de le coller sur Devpost. Le texte est en **anglais** (jury international).
-> Les passages `[À COMPLÉTER]` attendent : la vidéo (#19) et les audios en fongbé (#17).
+> Les passages `[À COMPLÉTER]` attendent : la vidéo (#19).
 > Les champs Devpost sont indiqués en commentaire `<!-- … -->`.
 
 ---
@@ -10,7 +10,7 @@
 # VigiBénin
 
 <!-- Elevator pitch (200 caractères max) -->
-**Forward a suspicious message, get a clear verdict and the one question that unmasks the scammer. In French and Fon, built for Benin's Mobile Money users.**
+**Paste a suspicious message, get a clear verdict and the one question that unmasks the scammer. Built for Benin's Mobile Money users, with Fon audio on the way.**
 
 ---
 
@@ -37,7 +37,7 @@ While researching, we noticed something else: almost every anti-scam tool that e
    - **why**: the two or three clues it found;
    - **"Ask them:"** a question that a real agent can answer and a scammer cannot (for example: *"Give me your name and badge number, I'll call customer service back on the official number to check."*);
    - **what to do** next.
-2. **Listen in Fon.** A button plays the verdict as an audio clip recorded by a Fon speaker. `[À COMPLÉTER selon #17 : enregistrés / pas encore prêts]`
+2. **Listen in Fon (in progress).** Playback is built: a button plays the verdict as a clip recorded by a Fon speaker, and the USSD mockup plays its warning the same way. The recordings are not ready yet, so for now the button says so instead of playing anything. We decided against machine translation plus a synthetic voice: nobody could check the result, and a wrong safety message is worse than none.
 3. **Report.** One tap reports the scam with only its type, the commune and the date.
 4. **Get alerted.** People can subscribe to their commune. When the same scam is reported by different people in the same commune within 24 hours, every subscriber gets an alert with the question to ask. *The first person targeted protects the next ones.*
 
@@ -119,7 +119,7 @@ Already measured: **degraded mode alone** (rules, no AI) gets the right category
 
 ## Limitations (what it cannot do yet)
 
-- It does not understand spoken Fon: Fon audio is **pre-recorded output** only. `[à ajuster selon #17]`
+- **No Fon audio yet.** Playback is built, but the clips still need to be recorded by a Fon speaker. It also does not understand spoken Fon.
 - **Demo rate limit:** Groq's free tier allows about **5 AI checks per minute**. Beyond that, the checker switches to degraded mode (rules only) and says so.
 - The classifier can be wrong. It is a second opinion, not a guarantee, and it says so.
 - Evaluated only on synthetic messages written by the team, not on a large real-world dataset.
@@ -157,7 +157,6 @@ All project code, texts, the taxonomy and the test messages were written by the 
 - **Intro video:** generated with Google Flow (AI), credited on screen when it plays.
 - **Photos:** Wikimedia Commons, CC BY-SA 4.0: "Zemidjan Porto Novo" by Oloudare king; "Monument de l'Amazone au Benin" by Alfrednadjere. Resized; credited on the page.
 - **AI:** `openai/gpt-oss-120b` via Groq is the classifier in the demo (Claude via the Anthropic API is also supported). The team also used Claude Code as a coding and review assistant.
-- **Fon voice:** `[À COMPLÉTER : nom de la personne, avec son accord écrit (#17)]`
 
 All test messages are synthetic: fake numbers, `.example` links, no real accounts or third-party systems.
 
@@ -165,4 +164,4 @@ All test messages are synthetic: fake numbers, `.example` links, no real account
 **Built with:** python, fastapi, docker, render, groq, claude, anthropic, sqlite, telegram-bot-api, whatsapp-cloud-api, html, css, javascript, geoboundaries, natural-earth, google-flow
 
 <!-- Team members : ajouter les 5 comptes Devpost -->
-**Team:** Yanis (idea, coordination, reviews), Raoul (back end, bots, deployment), Victor (front end, bot texts), Darel (AI classifier, safeguards, evaluation), Shalom (testing, pitch, Fon audio).
+**Team:** Yanis (idea, coordination, reviews), Raoul (back end, bots, deployment), Victor (front end, bot texts), Darel (AI classifier, safeguards, evaluation), Shalom (testing, pitch).
