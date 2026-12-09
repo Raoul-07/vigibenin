@@ -7,7 +7,7 @@
   <title>VigiBénin : vérifie un message suspect avant d'envoyer</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <meta name="description" content="Arnaque Mobile Money, fausse bourse, faux emploi : colle le message, VigiBénin te dit si c'est une arnaque et quelle question poser. En français et en fongbé. Rien n'est enregistré.">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <!-- Pictogrammes (traits simples, couleur héritée) -->
@@ -25,7 +25,7 @@
       <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-fleche" viewBox="0 0 32 12"><path d="M0 6h29M24 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M6.5 21V4M6.5 4h11l-2 4 2 4h-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
       <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4l2-2ZM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
       <symbol id="i-tel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-echange" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -106,7 +106,9 @@
         </div>
         <video class="scene-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
         <div class="fond-nuit" aria-hidden="true"></div>
+        <video class="scene-video scene-ciel" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
         <div class="globe" aria-hidden="true"><svg class="globe-svg" viewBox="-215 -215 430 430"></svg></div>
+        <div class="benin-point" aria-hidden="true"></div>
         <div class="benin3d" aria-hidden="true"><div class="benin-plan"></div></div>
 
         <div class="scene-texte etape-1">
@@ -358,7 +360,8 @@
           <a href="https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg">Zemidjan Porto Novo</a> par Oloudare king ;
           <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg">Monument de l'Amazone au Benin</a> par Alfrednadjere.</p>
         <p>Carte : <a href="https://www.geoboundaries.org">geoBoundaries</a> (Map Maker Ltd., Stanford Earthworks), domaine public, tracés simplifiés.</p>
-        <p>Globe : <a href="https://www.naturalearthdata.com">Natural Earth</a>, domaine public. Animation d'accueil dessinée en code ; la vidéo du zem, quand elle s'affiche, est générée par IA avec Google Flow.</p>
+        <p>Images satellite : <a href="https://earthobservatory.nasa.gov/features/BlueMarble">Blue Marble Next Generation</a> (NASA Earth Observatory, Reto Stöckli), servies par <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, domaine public.</p>
+        <p>Globe : <a href="https://www.naturalearthdata.com">Natural Earth</a>, domaine public. Animation d'accueil dessinée en code ; les vidéos du zem et du ciel, quand elles s'affichent, sont générées par IA avec Google Flow.</p>
       </div>
     </div>
     <div class="pied-bande">
@@ -374,9 +377,9 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
-  <script src="ussd.js?v=2"></script>
-  <script src="scene.js?v=2"></script>
-  <script src="finitions.js?v=2"></script>
+  <script src="app.js?v=10"></script>
+  <script src="ussd.js?v=10"></script>
+  <script src="scene.js?v=10"></script>
+  <script src="finitions.js?v=10"></script>
 </body>
 </html>

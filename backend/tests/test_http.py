@@ -112,6 +112,10 @@ class TestApi(unittest.TestCase):
         self.assertTrue(r["alertes"][0]["question_a_poser"])
         self.assertEqual(self.client.get("/api/alertes", params={"commune": "paris"}).status_code, 404)
 
+    def test_page_toujours_revalidee(self):
+        self.assertEqual(self.client.get("/").headers["cache-control"], "no-cache")
+        self.assertNotIn("cache-control", self.client.get("/style.css").headers)
+
     def test_sante(self):
         r = self.client.get("/api/sante").json()
         self.assertTrue(r["ok"])

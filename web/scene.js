@@ -24,11 +24,20 @@
   var CONFIG = {
     video: "video/zem.mp4",              // paysage, 1280 px
     videoPortrait: "video/zem-portrait.mp4", // recadrée au centre pour les écrans en hauteur
+    // Suite de la vidéo du zem (Flow, à partir de sa dernière image) : la caméra monte jusqu'à l'espace.
+    ciel: "video/ciel.mp4",
+    cielPortrait: "video/ciel-portrait.mp4",
+    // Où est le Bénin sur la dernière image de la vidéo du ciel (en pixels de l'image), et sa hauteur apparente.
+    // La vidéo portrait est la même, recadrée au centre (480 px de large à partir de x = 400).
+    beninDansCiel: { x: 552, y: 545, h: 34, l: 1280, hImage: 720, recadrage: 400, lPortrait: 480 },
     delaiVideoMs: 5000,                 // compté depuis le début du chargement de la page
     globe: "donnees/globe.json",
     communes: "donnees/communes.json",
     alertes: "/api/signalements",
     alertesDemo: "donnees-demo.json",
+    // Image satellite NASA Blue Marble (domaine public), calée sur le cadre de communes.json
+    satellite: "images/benin-satellite.jpg",
+    terrain: "images/benin-terrain.jpg",  // les voisins, assombris : le sol d'où le Bénin se soulève
     reperes: 5
   };
   var PALIERS = [
@@ -45,13 +54,14 @@
     colle: scene.querySelector(".scene-colle"),
     zem: scene.querySelector(".zem"),
     video: scene.querySelector(".scene-video"),
+    ciel: scene.querySelector(".scene-ciel"),
     globe: scene.querySelector(".globe-svg"),
     plan: scene.querySelector(".benin-plan"),
     source: document.getElementById("scene-source"),
     credit: scene.querySelector(".scene-credit"),
     etapes: [scene.querySelector(".etape-1"), scene.querySelector(".etape-2"), scene.querySelector(".etape-3")]
   };
-  var etat = { cible: 0, actuel: 0, video: false, image: 0, intro: true };
+  var etat = { cible: 0, actuel: 0, video: false, ciel: false, image: 0, intro: true };
   var large = true;
 
   scene.classList.add("scene-active");
@@ -96,6 +106,7 @@
           el.credit.hidden = false;
           scene.classList.add("avec-video");
           introVideo();
+          chargerCiel(portrait);
         }, { once: true });
         el.video.load();
       })
@@ -104,6 +115,48 @@
         console.info("[VigiBénin] scène en code :", e.name === "AbortError" ? "vidéo pas prête en 5 s" : e.message);
       });
   }
+
+  // La suite (le ciel jusqu'à l'espace) : chargée en arrière-plan, elle sert seulement si elle est prête
+  // avant qu'on arrive à son passage (sinon la nuit et le globe dessinés en code restent).
+  function chargerCiel(portrait) {
+    if (!el.ciel) return;
+    fetch(portrait ? CONFIG.cielPortrait : CONFIG.ciel)
+      .then(function (r) { if (!r.ok) throw new Error("vidéo du ciel absente (" + r.status + ")"); return r.blob(); })
+      .then(function (fichier) {
+        el.ciel.src = URL.createObjectURL(fichier);
+        el.ciel.addEventListener("loadeddata", function () {
+          var activer = function () {
+            if (etat.actuel > 0.36) return false;
+            etat.ciel = true;
+            mesurerAncre();
+            el.ciel.hidden = false;
+            scene.classList.add("avec-ciel");
+            demander();
+            return true;
+          };
+          if (!activer()) {
+            var attendre = function () { if (activer()) window.removeEventListener("scroll", attendre); };
+            window.addEventListener("scroll", attendre, { passive: true });
+          }
+        }, { once: true });
+        el.ciel.load();
+      })
+      .catch(function (e) { console.info("[VigiBénin] ciel en code :", e.message); });
+  }
+
+  var rechercheCiel = { enCours: false, cible: null };
+  function cielA(t) {
+    rechercheCiel.cible = t;
+    if (!rechercheCiel.enCours) lancerCiel();
+  }
+  function lancerCiel() {
+    var t = rechercheCiel.cible;
+    rechercheCiel.cible = null;
+    if (t === null || Math.abs(el.ciel.currentTime - t) < 0.02) return;
+    rechercheCiel.enCours = true;
+    el.ciel.currentTime = t;
+  }
+  if (el.ciel) el.ciel.addEventListener("seeked", function () { rechercheCiel.enCours = false; lancerCiel(); });
 
   // Une seule recherche à la fois : on demande la position suivante quand la précédente est affichée.
   // (Sinon les demandes s'empilent, le décodeur prend du retard et l'image saute.)
@@ -161,24 +214,93 @@
     return Object.keys(s || {}).reduce(function (t, k) { return t + (+s[k] || 0); }, 0);
   }
 
+  // L'argent circule (traits jaunes entre les villes) ; les arnaques signalées pulsent en rouge.
+  var LIAISONS = [
+    ["cotonou", "parakou"], ["porto-novo", "cotonou"], ["cotonou", "bohicon"], ["abomey-calavi", "djougou"],
+    ["parakou", "kandi"], ["kandi", "malanville"], ["bohicon", "savalou"], ["lokossa", "cotonou"],
+    ["parakou", "natitingou"], ["djougou", "natitingou"], ["cotonou", "nikki"], ["ouidah", "abomey-calavi"],
+    ["natitingou", "tanguieta"], ["save", "parakou"], ["pobe", "porto-novo"], ["come", "ouidah"]
+  ];
+
+  function dessinerFlux(svg, geo, parId) {
+    var c = {};
+    geo.communes.forEach(function (x) { c[x.id] = x; });
+    var routes = svgEl("g", { "class": "routes" });
+    var flux = svgEl("g", { "class": "flux" });
+    LIAISONS.forEach(function (l, i) {
+      var a = c[l[0]], b = c[l[1]];
+      if (!a || !b) return;
+      // Courbe légère : point de contrôle décalé perpendiculairement au trajet.
+      var mx = (a.cx + b.cx) / 2, my = (a.cy + b.cy) / 2, dx = b.cx - a.cx, dy = b.cy - a.cy;
+      var k = (i % 2 ? 0.18 : -0.18);
+      var d = "M" + a.cx + " " + a.cy + "Q" + (mx - dy * k).toFixed(1) + " " + (my + dx * k).toFixed(1) + " " + b.cx + " " + b.cy;
+      routes.appendChild(svgEl("path", { d: d }));
+      var trait = svgEl("path", { d: d, pathLength: 100, "class": "trait" });
+      trait.style.animationDelay = (-(i * 0.73) % 4).toFixed(2) + "s";
+      trait.style.animationDuration = (2.6 + (i % 4) * 0.5) + "s";
+      flux.appendChild(trait);
+    });
+    svg.appendChild(routes);
+    svg.appendChild(flux);
+    // Villes reliées : un point lumineux.
+    var villes = svgEl("g", { "class": "villes" });
+    var vues = {};
+    LIAISONS.forEach(function (l) { l.forEach(function (id) {
+      if (vues[id] || !c[id]) return;
+      vues[id] = true;
+      villes.appendChild(svgEl("circle", { cx: c[id].cx, cy: c[id].cy, r: 2.2 }));
+    }); });
+    svg.appendChild(villes);
+    // Communes signalées : une onde rouge, plus fréquente là où il y a plus de signalements.
+    var ondes = svgEl("g", { "class": "ondes" });
+    Object.keys(parId).sort(function (x, y) { return parId[y] - parId[x]; }).slice(0, 8).forEach(function (id, i) {
+      if (!c[id]) return;
+      [0, 1].forEach(function (j) {
+        var o = svgEl("circle", { cx: c[id].cx, cy: c[id].cy, r: 16, "class": "onde" });
+        o.style.animationDelay = (i * 0.37 + j * 1.2).toFixed(2) + "s";
+        ondes.appendChild(o);
+      });
+    });
+    svg.appendChild(ondes);
+  }
+
   function dessinerBenin(geo, donnees, fictif) {
     var vb = geo.viewBox.split(" ").map(Number);
     var silhouette = geo.communes.map(function (c) { return c.d; }).join("");
     // Épaisseur : la même silhouette, empilée vers le bas, de plus en plus sombre.
     var EPAISSEUR = 9;
+    // Le sol : le satellite des voisins (même cadre que la carte : x −60..360, y −30..670), fondu sur les bords.
+    var sol = document.createElement("div");
+    sol.className = "benin-terrain";
+    sol.style.backgroundImage = "url(" + CONFIG.terrain + ")";
+    el.plan.appendChild(sol);
     for (var i = EPAISSEUR; i >= 1; i--) {
       var couche = svgEl("svg", { viewBox: geo.viewBox, "class": "benin-couche" });
       couche.style.transform = "translateZ(" + (-i * 2) + "px)";
       // Couche du bas = ombre portée (pleine et translucide : pas de flou, trop cher à chaque image).
-      couche.appendChild(svgEl("path", { d: silhouette, fill: i === EPAISSEUR ? "rgba(9,58,44,.22)" : (i > 5 ? "#082f24" : "#0b4434") }));
+      // Tranche en terre rouge (latérite), plus sombre vers le bas : un bloc de terrain.
+      couche.appendChild(svgEl("path", { d: silhouette, fill: i === EPAISSEUR ? "rgba(9,58,44,.22)" : (i > 5 ? "#5a2d19" : "#86472a") }));
       el.plan.appendChild(couche);
     }
     var parId = {};
     donnees.communes.forEach(function (c) { parId[c.id] = total(c.signalements); });
     var dessus = svgEl("svg", { viewBox: geo.viewBox, "class": "benin-couche benin-dessus" });
+    // Dessus : l'image satellite découpée sur le Bénin ; les communes signalées colorées par-dessus.
+    var defs = svgEl("defs", {});
+    var clip = svgEl("clipPath", { id: "benin-decoupe-scene" });
+    clip.appendChild(svgEl("path", { d: silhouette }));
+    defs.appendChild(clip);
+    dessus.appendChild(defs);
+    dessus.appendChild(svgEl("path", { d: silhouette, fill: "#3d5a2c" })); // le temps que l'image arrive
+    var vb2 = geo.viewBox.split(" ").map(Number);
+    var image = svgEl("image", { href: CONFIG.satellite, x: vb2[0], y: vb2[1], width: vb2[2], height: vb2[3],
+      preserveAspectRatio: "none", "clip-path": "url(#benin-decoupe-scene)" });
+    dessus.appendChild(image);
     geo.communes.forEach(function (c) {
-      dessus.appendChild(svgEl("path", { d: c.d, "class": "commune", fill: palier(parId[c.id] || 0) }));
+      var n = parId[c.id] || 0;
+      dessus.appendChild(svgEl("path", { d: c.d, "class": "commune", fill: palier(n), "fill-opacity": n ? 0.82 : 0 }));
     });
+    dessinerFlux(dessus, geo, parId);
     el.plan.appendChild(dessus);
 
     // Les communes les plus touchées : une colonne qui monte, et leur nom.
@@ -232,6 +354,24 @@
     etat.cible = course > 0 ? borne(-r.top / course) : 0;
     if (etat.cible > 0.01) etat.intro = false;
     large = window.innerWidth >= 800;
+    mesurerAncre();
+  }
+
+  // Position du Bénin de la vidéo à l'écran (la vidéo est en « object-fit: cover », centrée),
+  // par rapport au centre de la scène, là où le Bénin en relief se pose. Et l'échelle qui lui donne la même taille.
+  var ancre = { x: 0, y: 0, s: 0.25 };
+  function mesurerAncre() {
+    var b = CONFIG.beninDansCiel;
+    var W = el.colle.offsetWidth, H = el.colle.offsetHeight;
+    var portrait = el.ciel && el.ciel.videoWidth ? el.ciel.videoWidth < el.ciel.videoHeight : W < H;
+    var lImage = portrait ? b.lPortrait : b.l;
+    var x = portrait ? b.x - b.recadrage : b.x;
+    var c = Math.max(W / lImage, H / b.hImage);
+    var hPlan = Math.min(0.74 * H, 608); // .benin-plan : height: min(74%, 38rem)
+    ancre.x = (W - lImage * c) / 2 + x * c - W / 2;
+    ancre.y = (H - b.hImage * c) / 2 + b.y * c - H / 2;
+    // Couché comme le sol de la Terre (rotateX 62°) : sa hauteur apparente est réduite de moitié.
+    ancre.s = (b.h * c) / (hPlan * Math.cos(62 * Math.PI / 180));
   }
 
   function poser(nom, valeur) { scene.style.setProperty(nom, valeur); }
@@ -256,6 +396,14 @@
       poser("--video-o", (1 - phase(p, 0.38, 0.46)).toFixed(3));
     }
 
+    // Vidéo du ciel : elle prend le relais du zem quand la caméra regarde les nuages, puis monte jusqu'à l'espace.
+    if (etat.ciel && el.ciel.duration) {
+      cielA(mix(0, el.ciel.duration - 0.05, phase(p, 0.39, 0.70)));
+      poser("--ciel-o", phase(p, 0.37, 0.40).toFixed(3));
+      // À la fin, l'image s'assombrit un peu : le Bénin en relief ressort par-dessus.
+      poser("--ciel-sombre", (0.45 * doux(phase(p, 0.76, 0.88))).toFixed(3));
+    }
+
     // Le ciel du coucher de soleil glisse vers la nuit : le globe et le Bénin s'y détachent.
     poser("--nuit", doux(phase(p, 0.33, 0.50)).toFixed(3));
 
@@ -269,17 +417,30 @@
     poser("--globe-s", (mix(0.7, 1, descente) * Math.pow(6, doux(zoom))).toFixed(4));
     poser("--globe-o", (borne(descente * 3) * (1 - phase(p, 0.72, 0.77))).toFixed(3));
 
-    // 4. Le Bénin se détache : il grandit, puis bascule en relief, et les colonnes montent.
-    var sortieB = phase(p, 0.74, 0.88);
-    poser("--benin-o", phase(p, 0.71, 0.76).toFixed(3));
-    poser("--benin-s", mix(0.25, large ? 1 : 0.82, sortie(sortieB)).toFixed(4));
-    poser("--benin-rx", mix(0, 52, doux(phase(p, 0.76, 0.92))).toFixed(2) + "deg");
-    poser("--benin-rz", mix(0, -18, doux(phase(p, 0.76, 0.92))).toFixed(2) + "deg");
-    // Place pour le texte : à droite sur grand écran, en haut sur téléphone.
-    var glisse = doux(phase(p, 0.80, 0.94));
-    poser("--benin-x", mix(0, large ? 18 : 0, glisse).toFixed(2) + "vw");
-    poser("--benin-y", mix(0, large ? 0 : -16, glisse).toFixed(2) + "vh");
+    // 4. Le Bénin se détache. Avec la vidéo du ciel, il part de sa vraie place sur la Terre :
+    //    d'abord un point lumineux, puis le pays se soulève (couché comme le sol), grandit, vient au centre
+    //    et se redresse presque face à l'utilisateur. Sans la vidéo, il sort du globe dessiné, déjà au centre.
+    var depart = etat.ciel ? ancre : { x: 0, y: 0, s: 0.25 };
+    var rx0 = etat.ciel ? 62 : 0;
+    var finS = large ? 0.95 : 0.66;
+    var envol = doux(phase(p, 0.745, 0.90));     // trajet jusqu'au centre
+    var croissance = sortie(phase(p, 0.745, 0.89));
+    poser("--benin-o", (etat.ciel ? phase(p, 0.72, 0.745) : phase(p, 0.71, 0.76)).toFixed(3));
+    // Il grandit vite au début (il « sort » de la Terre), puis ralentit en arrivant.
+    poser("--benin-s", (depart.s * Math.pow(finS / depart.s, croissance)).toFixed(4));
+    poser("--benin-rx", mix(rx0, 12, doux(phase(p, 0.76, 0.92))).toFixed(2) + "deg");
+    poser("--benin-rz", "0deg");
+    poser("--benin-x", mix(depart.x, 0, envol).toFixed(1) + "px");
+    poser("--benin-y", "calc(" + mix(depart.y, 0, envol).toFixed(1) + "px + " + (mix(0, large ? 2 : -3, envol)).toFixed(2) + "vh)");
+    // Le point de départ : une lueur qui pulse sur la côte, là où il va se soulever.
+    poser("--point-x", depart.x.toFixed(1) + "px");
+    poser("--point-y", depart.y.toFixed(1) + "px");
+    poser("--point-o", etat.ciel ? (phase(p, 0.69, 0.72) * (1 - phase(p, 0.76, 0.82))).toFixed(3) : "0");
     poser("--reperes-o", phase(p, 0.84, 0.88).toFixed(3));
+    poser("--sol-o", doux(phase(p, 0.78, 0.92)).toFixed(3));
+    // Animations du fond et des flux : seulement quand on les voit (économise la batterie).
+    var vivant = p > 0.66;
+    if (vivant !== etat.vivant) { etat.vivant = vivant; scene.classList.toggle("vivant", vivant); }
     poser("--reperes-h", sortie(phase(p, 0.85, 0.95)).toFixed(3));
 
     // Textes : un à la fois.

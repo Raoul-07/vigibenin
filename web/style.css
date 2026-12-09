@@ -219,7 +219,7 @@ button { font: inherit; cursor: pointer; }
 }
 .illustration::before {
   content: "";
-  position: absolute; inset: 6px 0 0 10px;
+  position: absolute; inset: 0;
   border-radius: 50%;
   background: var(--jaune);
   z-index: 0;
@@ -594,7 +594,7 @@ button { font: inherit; cursor: pointer; }
 
 @media (min-width: 900px) {
   .carte-grille { grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); gap: 3rem; align-items: center; }
-  .carte-figure { grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); grid-template-areas: "benin zoom" "benin detail"; gap: .25rem 1.5rem; }
+  .carte-figure { grid-template-columns: minmax(0, 14.5rem) minmax(0, 1fr); grid-template-areas: "benin zoom" "benin detail"; gap: .25rem 1.5rem; }
 }
 
 /* ---------- Pied de page ---------- */
@@ -706,12 +706,15 @@ button { font: inherit; cursor: pointer; }
 .globe .halo { fill: none; stroke: rgba(143,207,171,.35); stroke-width: 6; filter: blur(4px); }
 
 /* Le Bénin qui se détache, en relief, avec les signalements */
-.benin3d { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; opacity: var(--benin-o, 0); pointer-events: none; }
+/* Le conteneur porte la perspective : c'est lui qui se déplace, pour que le point de vue suive le Bénin
+ * (sinon on le regarde de biais et il paraît déformé, décalé). */
+.benin3d { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1100px; opacity: var(--benin-o, 0); pointer-events: none;
+  transform: translate(var(--benin-x, 0), var(--benin-y, 0)); }
 .benin-plan {
   position: relative;
   height: min(74%, 38rem); aspect-ratio: 300 / 611;
   transform-style: preserve-3d;
-  transform: translate(var(--benin-x, 0), var(--benin-y, 0)) scale(var(--benin-s, .3)) rotateX(var(--benin-rx, 0deg)) rotateZ(var(--benin-rz, 0deg));
+  transform: scale(var(--benin-s, .3)) rotateX(var(--benin-rx, 0deg)) rotateZ(var(--benin-rz, 0deg));
 }
 .benin-couche { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .benin-couche path { stroke: none; }
@@ -745,6 +748,10 @@ button { font: inherit; cursor: pointer; }
 .etape-2, .etape-3 { justify-content: center; text-align: center; padding: 0 1.5rem; }
 .etape-2 { align-items: flex-start; padding-top: calc(64px + max(4vh, 1.5rem)); opacity: var(--t2, 0); }
 .etape-3 { flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left; padding: 0 clamp(1.25rem, 6vw, 5rem) 9vh; opacity: var(--t3, 0); }
+/* Le Bénin au centre, face à l'utilisateur : la phrase au-dessus, la source et le bouton en dessous. */
+.scene-active .etape-3 { justify-content: flex-start; align-items: center; text-align: center; padding: calc(64px + 3.5vh) 1.25rem 4.5vh; }
+.scene-active .etape-3 .scene-gros { max-width: 24ch; font-size: clamp(1.6rem, 3.6vw, 2.8rem); }
+.scene-active .etape-3 .scene-source { margin-top: auto; }
 .scene-gros {
   margin: 0; max-width: 22ch;
   font-family: var(--titre); font-weight: 300; text-transform: uppercase;
@@ -1065,3 +1072,120 @@ button { font: inherit; cursor: pointer; }
 }
 /* L'attribut hidden doit gagner sur les display des composants (ex. audio en fongbé pas encore là). */
 [hidden] { display: none !important; }
+
+/* ---------- Carte : fond satellite NASA Blue Marble (domaine public) ----------
+ * Le Bénin en image satellite, découpé sur ses frontières ; les voisins et la mer pâlis autour.
+ * Les communes sans signalement laissent voir le satellite ; les autres prennent la couleur du palier. */
+.carte-benin svg.carte-principale { overflow: hidden; border-radius: 22px; box-shadow: var(--ombre); }
+.fond-uni { fill: #e4e9e2; }
+.benin-ombre { fill: none; stroke: rgba(9,58,44,.35); stroke-width: 5; stroke-linejoin: round; transform: translate(1.5px, 3px); }
+.encart .benin-ombre { stroke-width: 2; transform: translate(.5px, 1px); }
+.benin-sol { fill: #4d6b38; }
+.commune-trace { stroke: rgba(255,255,255,.75); }
+.pays text, text.mer {
+  font-family: var(--titre); font-size: 15px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; fill: #6d7a72; pointer-events: none;
+}
+text.mer { fill: #5f86a0; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: .04em; }
+text.mer-encart { font-size: 4.5px; }
+
+/* ---------- Scène : un fond vivant autour du Bénin en relief ----------
+ * Le sol (satellite des voisins, assombri), les flux Mobile Money entre les villes, les ondes rouges des
+ * communes signalées, un ciel qui respire. Animations en transform/opacity/stroke seulement, et seulement
+ * quand la fin de la scène est à l'écran (.vivant, posé par scene.js). Rien avec « réduire les animations ». */
+.benin-terrain {
+  position: absolute; left: -20%; top: -4.91%; width: 140%; height: 114.57%;
+  background-size: 100% 100%;
+  transform: translateZ(-22px);
+  opacity: var(--sol-o, 0);
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+.benin-terrain::before { /* une flaque de lumière sous le Bénin, comme un projecteur */
+  content: ""; position: absolute; inset: 8% 10%;
+  background: radial-gradient(closest-side, rgba(247,207,60,.22), rgba(247,207,60,0));
+}
+.benin-terrain::after { /* quadrillage de carte, très discret */
+  content: ""; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(143,207,171,.13) 0 1px, transparent 1px 7.1%),
+    repeating-linear-gradient(90deg, rgba(143,207,171,.13) 0 1px, transparent 1px 11.9%);
+}
+.benin-dessus .routes path { fill: none; stroke: rgba(255,227,122,.45); stroke-width: 1; stroke-dasharray: 2 3; }
+.benin-dessus .trait { fill: none; stroke: #ffe37a; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 18 82; stroke-dashoffset: 100; opacity: 0; }
+.benin-dessus .villes circle { fill: #fff6cf; stroke: rgba(247,207,60,.6); stroke-width: 1.6; }
+.benin-dessus .onde { fill: none; stroke: #ff5a4e; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+/* Le ciel de nuit : deux lueurs qui dérivent lentement, et des étoiles qui scintillent */
+.fond-nuit::before, .fond-nuit::after { content: ""; position: absolute; pointer-events: none; }
+.fond-nuit::before {
+  inset: -20%;
+  background:
+    radial-gradient(38% 30% at 30% 35%, rgba(62,207,122,.24), transparent 70%),
+    radial-gradient(34% 26% at 72% 62%, rgba(247,207,60,.14), transparent 70%),
+    radial-gradient(30% 24% at 60% 20%, rgba(143,207,171,.18), transparent 70%);
+}
+.fond-nuit::after {
+  inset: 0;
+  background:
+    radial-gradient(1.6px 1.6px at 40px 70px, rgba(255,255,255,.8), transparent),
+    radial-gradient(1.2px 1.2px at 130px 20px, rgba(255,246,207,.7), transparent),
+    radial-gradient(1.4px 1.4px at 75px 150px, rgba(227,241,232,.75), transparent);
+  background-size: 263px 241px, 307px 281px, 359px 331px;
+  opacity: .5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene.vivant .benin-dessus .trait { animation: flux 3s linear infinite; }
+  .scene.vivant .benin-dessus .onde { animation: onde 2.4s cubic-bezier(.2,.8,.2,1) infinite; }
+  .scene.vivant .fond-nuit::before { animation: aurore 18s ease-in-out infinite alternate; }
+  .scene.vivant .fond-nuit::after { animation: scintille 3.2s ease-in-out infinite alternate; }
+  /* Le Bénin flotte doucement (propriété translate : elle s'ajoute au transform piloté par le défilement) */
+  .scene.vivant .benin-plan { animation: flotte 5s ease-in-out infinite alternate; }
+  @keyframes flotte { from { translate: 0 0; } to { translate: 0 -10px; } }
+  @keyframes flux {
+    0% { stroke-dashoffset: 100; opacity: 0; }
+    10% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes onde {
+    0% { transform: scale(.15); opacity: .95; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  @keyframes aurore {
+    0% { transform: translate(-4%, 2%) scale(1); }
+    50% { transform: translate(3%, -3%) scale(1.08); }
+    100% { transform: translate(5%, 3%) scale(1.02); }
+  }
+  @keyframes scintille { to { opacity: .95; } }
+}
+
+/* Vidéo du ciel (suite du zem, jusqu'à l'espace) : au-dessus de la nuit dessinée, sous le globe et le Bénin.
+ * Quand elle est là, le globe dessiné s'efface : c'est la vraie Terre de la vidéo qui le remplace. */
+.scene-ciel { z-index: 1; opacity: var(--ciel-o, 0); transition: none; }
+.scene.avec-ciel .scene-colle::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, rgba(4,26,18,.35), rgba(4,26,18,.85));
+  opacity: var(--ciel-sombre, 0);
+}
+.scene.avec-ciel .globe { visibility: hidden; }
+/* Avec la vidéo, la vraie Terre sert de sol : pas de pavé satellite sous le Bénin, juste un halo. */
+.scene.avec-ciel .benin-terrain { background-image: none !important; -webkit-mask: none; mask: none; }
+.scene.avec-ciel .benin-terrain::after { display: none; }
+/* Les phrases restent lisibles sur les nuages dorés de la vidéo. */
+.scene.avec-ciel .scene-gros { text-shadow: 0 2px 6px rgba(20,8,0,.35), 0 4px 30px rgba(20,8,0,.45); }
+
+/* Le point de départ du Bénin sur la Terre de la vidéo : une lueur qui pulse avant qu'il se soulève. */
+.benin-point {
+  position: absolute; left: 50%; top: 50%; z-index: 2; width: 0; height: 0; pointer-events: none;
+  transform: translate(var(--point-x, 0), var(--point-y, 0));
+  opacity: var(--point-o, 0);
+}
+.benin-point::before, .benin-point::after {
+  content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+}
+.benin-point::before { background: radial-gradient(circle, #fff6c8 0 25%, rgba(252,209,22,.85) 45%, rgba(252,209,22,0) 70%); box-shadow: 0 0 24px 8px rgba(252,209,22,.45); }
+.benin-point::after { border: 2px solid rgba(252,209,22,.9); animation: point-onde 1.6s ease-out infinite; }
+@keyframes point-onde { from { transform: scale(1); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .benin-point::after { animation: none; } }

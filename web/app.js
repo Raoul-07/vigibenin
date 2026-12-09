@@ -31,6 +31,10 @@
     sante: "/api/sante",
     rafraichirMs: 60000,                // la carte se met à jour seule, quand la page est visible
     communes: "donnees/communes.json",  // tracés geoBoundaries (domaine public)
+    // Fonds NASA Blue Marble (domaine public), calés sur le cadre de communes.json (voir web/README.md)
+    satellite: "images/benin-satellite.jpg",
+    voisins: { href: "images/benin-voisins.jpg", x: -60, y: -30, l: 420, h: 700 },
+    cadre: "-40 -22 380 662",           // le Bénin et un peu de ses voisins, sur la carte principale
     audio: "/audio",                    // fichiers {categorie}.ogg (#17)
     delaiMs: 15000,
     pauseEntreRequetesMs: 2000,
@@ -105,7 +109,7 @@
     { min: 6,  couleur: "#e0791c", libelle: "6 à 9" },
     { min: 3,  couleur: "#f7cf3c", libelle: "3 à 5" },
     { min: 1,  couleur: "#a8d8bc", libelle: "1 à 2" },
-    { min: 0,  couleur: "#dfe7e2", libelle: "aucun" }
+    { min: 0,  couleur: "#dfe7e2", libelle: "aucun", legende: "#4d6b38" }
   ];
 
   var el = {
@@ -703,9 +707,40 @@
     return p;
   }
 
+  // Fond de carte : les voisins pâlis, puis le Bénin en image satellite, découpé sur ses frontières.
+  function poserFond(svg, geo, id, avecNoms) {
+    var vb = geo.viewBox.split(" ").map(Number);
+    var silhouette = geo.communes.map(function (c) { return c.d; }).join("");
+    var defs = svgEl("defs");
+    var clip = svgEl("clipPath", { id: id });
+    clip.appendChild(svgEl("path", { d: silhouette }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    var v = CONFIG.voisins;
+    svg.appendChild(svgEl("rect", { x: v.x, y: v.y, width: v.l, height: v.h, "class": "fond-uni" }));
+    svg.appendChild(svgEl("image", { href: v.href, x: v.x, y: v.y, width: v.l, height: v.h, preserveAspectRatio: "none" }));
+    if (avecNoms) {
+      var noms = svgEl("g", { "class": "pays", "aria-hidden": "true" });
+      [["Burkina Faso", -32, 52], ["Niger", 228, 14], ["Togo", -32, 430], ["Nigeria", 222, 455]].forEach(function (n) {
+        var t = svgEl("text", { x: n[1], y: n[2] });
+        t.textContent = n[0];
+        noms.appendChild(t);
+      });
+      var mer = svgEl("text", { x: 214, y: 634, "class": "mer" });
+      mer.textContent = "Golfe de Guinée";
+      noms.appendChild(mer);
+      svg.appendChild(noms);
+    }
+    svg.appendChild(svgEl("path", { d: silhouette, "class": "benin-ombre" }));
+    svg.appendChild(svgEl("path", { d: silhouette, "class": "benin-sol" }));
+    svg.appendChild(svgEl("image", { href: CONFIG.satellite, x: vb[0], y: vb[1], width: vb[2], height: vb[3],
+      preserveAspectRatio: "none", "clip-path": "url(#" + id + ")" }));
+  }
+
   function dessinerCarte(geo) {
     var z = CONFIG.zoneSud;
-    var svg = svgEl("svg", { viewBox: geo.viewBox });
+    var svg = svgEl("svg", { viewBox: CONFIG.cadre, "class": "carte-principale" });
+    poserFond(svg, geo, "decoupe-benin", true);
     var groupe = svgEl("g");
     var reperes = svgEl("g");
     svg.appendChild(groupe);
@@ -714,6 +749,10 @@
     svg.appendChild(reperes);
 
     var svgSud = svgEl("svg", { viewBox: [z.x, z.y, z.l, z.h].join(" "), "class": "encart" });
+    poserFond(svgSud, geo, "decoupe-benin-sud", false);
+    var merSud = svgEl("text", { x: z.x + z.l / 2, y: z.y + z.h - 4, "class": "mer mer-encart", "text-anchor": "middle", "aria-hidden": "true" });
+    merSud.textContent = "Golfe de Guinée";
+    svgSud.appendChild(merSud);
     var groupeSud = svgEl("g");
     var reperesSud = svgEl("g", { "class": "reperes-encart" });
     svgSud.appendChild(groupeSud);
@@ -737,7 +776,7 @@
     el.encart.appendChild(svgSud);
 
     el.legende.innerHTML = PALIERS.slice().reverse().map(function (p) {
-      return '<span><i style="background:' + p.couleur + '"></i>' + p.libelle + "</span>";
+      return '<span><i style="background:' + (p.legende || p.couleur) + '"></i>' + p.libelle + "</span>";
     }).join("");
   }
 
@@ -766,6 +805,8 @@
       var n = compter(c.id, carte.filtre);
       c.traces.forEach(function (t) {
         t.setAttribute("fill", palier(n).couleur);
+        // Sans signalement : on voit le satellite. Avec : la couleur du palier, un peu transparente.
+        t.setAttribute("fill-opacity", n > 0 ? "0.82" : "0");
         // Seules les communes avec des signalements sont focalisables : pas 77 arrêts au clavier.
         t.classList.toggle("active", n > 0);
         if (n > 0) {

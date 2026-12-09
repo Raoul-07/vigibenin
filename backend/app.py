@@ -135,8 +135,13 @@ def creer_app(service: Service | None = None) -> FastAPI:
         reponse.headers["X-Content-Type-Options"] = "nosniff"
         reponse.headers["Referrer-Policy"] = "no-referrer"
         reponse.headers["X-Frame-Options"] = "DENY"
-        if requete.url.path.startswith("/api/"):
+        chemin = requete.url.path
+        if chemin.startswith("/api/"):
             reponse.headers["Cache-Control"] = "no-store"
+        elif chemin.endswith("/") or chemin.endswith(".html"):
+            # La page est toujours revalidée : elle appelle CSS et JS avec ?v=N, donc une
+            # nouvelle mise en ligne est vue tout de suite (le reste peut rester en cache).
+            reponse.headers["Cache-Control"] = "no-cache"
         return reponse
 
     # ---------- API de la page web ----------
