@@ -176,9 +176,10 @@ def creer_app(service: Service | None = None) -> FastAPI:
         if not debit_signalements.autoriser(ip):
             return JSONResponse({"erreur": "trop_de_requetes"}, status_code=429, headers={"Retry-After": "60"})
         categorie, commune = corps.get("categorie"), corps.get("commune")
-        if categorie not in CATEGORIES or categorie == "aucune":
+        # isinstance d'abord : une liste ou un objet JSON n'est pas cherchable dans un dict (erreur 500).
+        if not isinstance(categorie, str) or categorie not in CATEGORIES or categorie == "aucune":
             return JSONResponse({"erreur": "type d'arnaque inconnu"}, status_code=400)
-        if commune not in communes.COMMUNES:
+        if not isinstance(commune, str) or commune not in communes.COMMUNES:
             return JSONResponse({"erreur": "commune inconnue"}, status_code=400)
         nouveau = service.donnees.signaler("web", ip, categorie, commune)
         if nouveau:
