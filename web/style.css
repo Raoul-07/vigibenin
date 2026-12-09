@@ -546,7 +546,7 @@ button { font: inherit; cursor: pointer; }
 .carte-figure {
   margin: 0;
   display: grid;
-  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   grid-template-areas: "zoom zoom" "benin detail";
   gap: 1rem 1.1rem;
   align-items: start;
@@ -1189,3 +1189,14 @@ text.mer-encart { font-size: 4.5px; }
 .benin-point::after { border: 2px solid rgba(252,209,22,.9); animation: point-onde 1.6s ease-out infinite; }
 @keyframes point-onde { from { transform: scale(1); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .benin-point::after { animation: none; } }
+
+/* Téléphone : la phrase « Au Bénin, l'argent passe… » arrive sur les nuages dorés, très clairs.
+ * Un voile sombre en haut de l'écran la rend lisible, sans éteindre l'image. */
+.scene.avec-ciel .etape-2 { isolation: isolate; }
+.scene.avec-ciel .etape-2::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 70%; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(28,10,0,.62), rgba(28,10,0,.35) 45%, transparent);
+}
+/* À la fin de l'animation, « Passer l'animation » ne sert plus : il s'efface (et ne cache plus le titre). */
+.scene-passer { transition: opacity .3s ease, visibility .3s; }
+.scene.fin .scene-passer { opacity: 0; visibility: hidden; }

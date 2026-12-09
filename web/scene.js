@@ -439,6 +439,8 @@
     poser("--reperes-o", phase(p, 0.84, 0.88).toFixed(3));
     poser("--sol-o", doux(phase(p, 0.78, 0.92)).toFixed(3));
     // Animations du fond et des flux : seulement quand on les voit (économise la batterie).
+    var fin = p > 0.84;
+    if (fin !== etat.fin) { etat.fin = fin; scene.classList.toggle("fin", fin); }
     var vivant = p > 0.66;
     if (vivant !== etat.vivant) { etat.vivant = vivant; scene.classList.toggle("vivant", vivant); }
     poser("--reperes-h", sortie(phase(p, 0.85, 0.95)).toFixed(3));

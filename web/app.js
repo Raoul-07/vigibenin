@@ -588,7 +588,7 @@
   }
 
   function verifierSante() {
-    if (CONFIG.maquette) return;
+    if (CONFIG.maquette) { voyant(el.etatService, "degrade", "Mode maquette : rien n'est envoyé au serveur"); return; }
     charger(CONFIG.sante).then(function (s) {
       voyant(el.statutBot, s.ia ? "ok" : "degrade", s.ia ? "en ligne" : "en ligne · mode simple, sans IA");
       if (s.ia && s.signalements) voyant(el.etatService, "ok", "Tous les services fonctionnent");
