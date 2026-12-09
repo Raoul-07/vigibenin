@@ -95,6 +95,13 @@ class TestApi(unittest.TestCase):
         self.assertEqual(envoi(categorie="faux_gain", commune="paris"), 400)
         self.assertEqual(envoi(categorie="faux_gain"), 400)
 
+    def test_signaler_refuse_les_types_inattendus(self):
+        # Une liste ou un objet JSON à la place d'un texte : 400, pas d'erreur 500.
+        envoi = lambda **c: self.client.post("/api/signaler", json=c).status_code
+        self.assertEqual(envoi(categorie=["faux_gain"], commune="cotonou"), 400)
+        self.assertEqual(envoi(categorie="faux_gain", commune={"id": "cotonou"}), 400)
+        self.assertEqual(envoi(categorie=None, commune=["cotonou"]), 400)
+
     def test_signaler_limite(self):
         codes = [self.client.post("/api/signaler", json={"categorie": "faux_gain", "commune": c}).status_code
                  for c in ["cotonou", "ouidah", "abomey", "allada", "kandi", "djougou"]]
