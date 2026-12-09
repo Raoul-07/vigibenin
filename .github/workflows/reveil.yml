@@ -1,7 +1,7 @@
 # Garde le serveur Render éveillé pendant le jugement (#18) : l'offre gratuite s'endort
 # après 15 min sans visite, et le premier visiteur attend alors environ une minute.
-# Inactif tant que la variable du dépôt URL_PUBLIQUE n'est pas définie
-# (Settings > Secrets and variables > Actions > Variables).
+# URL publique du site écrite ici par défaut (elle n'a rien de secret) ; la variable du dépôt
+# URL_PUBLIQUE, si elle est définie, prend le dessus (Settings > Secrets and variables > Actions > Variables).
 name: Réveil du serveur
 on:
   schedule:
@@ -10,8 +10,7 @@ on:
 permissions: {}
 jobs:
   reveil:
-    if: vars.URL_PUBLIQUE != ''
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${{ vars.URL_PUBLIQUE }}/api/sante"
+      - run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${{ vars.URL_PUBLIQUE || 'https://vigibenin.onrender.com' }}/api/sante"
