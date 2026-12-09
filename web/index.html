@@ -7,7 +7,7 @@
   <title>VigiBénin : vérifie un message suspect avant d'envoyer</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <meta name="description" content="Arnaque Mobile Money, fausse bourse, faux emploi : colle le message, VigiBénin te dit si c'est une arnaque et quelle question poser. En français et en fongbé. Rien n'est enregistré.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <!-- Pictogrammes (traits simples, couleur héritée) -->
@@ -25,7 +25,7 @@
       <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-fleche" viewBox="0 0 32 12"><path d="M0 6h29M24 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M6.5 21V4M6.5 4h11l-2 4 2 4h-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
       <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4l2-2ZM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
       <symbol id="i-tel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
       <symbol id="i-echange" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -52,9 +52,10 @@
       </a>
       <nav class="menu" aria-label="Menu principal">
         <a href="#verifier">Vérifier</a>
-        <a href="#carte">La carte des arnaques</a>
+        <a href="#signaler">Signaler</a>
+        <a href="#ma-commune">Ma commune</a>
+        <a href="#carte">La carte</a>
         <a href="#vision">Demain</a>
-        <a href="#comment">Comment ça marche</a>
         <a href="#donnees">Tes données</a>
       </nav>
       <a class="bouton-jaune bouton-entete" href="#verifier">Vérifier un message</a>
@@ -105,7 +106,9 @@
         </div>
         <video class="scene-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
         <div class="fond-nuit" aria-hidden="true"></div>
+        <video class="scene-video scene-ciel" muted playsinline preload="none" aria-hidden="true" tabindex="-1" hidden></video>
         <div class="globe" aria-hidden="true"><svg class="globe-svg" viewBox="-215 -215 430 430"></svg></div>
+        <div class="benin-point" aria-hidden="true"></div>
         <div class="benin3d" aria-hidden="true"><div class="benin-plan"></div></div>
 
         <div class="scene-texte etape-1">
@@ -136,33 +139,36 @@
         <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> en un message</p>
         <h2 class="titre-section" id="titre-comment">Ce que <b>tu peux faire</b></h2>
         <div class="cartes-trois">
-          <article class="carte-action">
+          <a class="carte-action carte-lien" href="#verifier">
             <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Vérifier</h3>
             <ul>
-              <li>Colle le message suspect ici, ou envoie-le au bot</li>
-              <li>Reçois un verdict 🔴 🟠 🟢</li>
+              <li>Colle le message suspect ici</li>
+              <li>Reçois un verdict 🔴 🟠 🟢 et la question qui démasque l'escroc</li>
               <li>Bientôt : écoute-le en fongbé</li>
             </ul>
+            <span class="carte-suite">Vérifier un message</span>
             <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-loupe"/></svg></span>
-          </article>
-          <article class="carte-action">
+          </a>
+          <a class="carte-action carte-lien" href="#signaler">
             <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Signaler</h3>
             <ul>
-              <li>Un seul bouton, sans ton nom</li>
+              <li>Sans ton nom ni ton numéro</li>
               <li>On garde le type d'arnaque, la commune et la date</li>
               <li>Rien d'autre</li>
             </ul>
+            <span class="carte-suite">Signaler une arnaque</span>
             <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-signal"/></svg></span>
-          </article>
-          <article class="carte-action">
-            <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Être alerté</h3>
+          </a>
+          <a class="carte-action carte-lien" href="#ma-commune">
+            <h3><svg class="fleche-titre" width="26" height="10"><use href="#i-fleche"/></svg> Ta commune</h3>
             <ul>
-              <li>Choisis ta commune</li>
-              <li>Sois prévenu quand une arnaque y circule</li>
-              <li>Écris STOP pour arrêter</li>
+              <li>Vois les arnaques qui y circulent</li>
+              <li>Avec la question à poser</li>
+              <li>Mis à jour à chaque signalement</li>
             </ul>
+            <span class="carte-suite">Voir ma commune</span>
             <span class="illustration" aria-hidden="true"><svg width="34" height="34"><use href="#i-cloche"/></svg></span>
-          </article>
+          </a>
         </div>
       </div>
     </section>
@@ -173,8 +179,8 @@
         <div class="verif-texte">
           <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> essaie maintenant</p>
           <h2 class="titre-section" id="titre-verif">Le <b>vérificateur</b></h2>
-          <p class="chapo">Colle un message dans la conversation, ou touche un exemple. Les exemples sont inventés.</p>
-          <div class="tuiles" id="liste-exemples" aria-label="Exemples de messages inventés"></div>
+          <p class="chapo">Colle le message dans la conversation. Pas de message sous la main&nbsp;? Essaie un exemple.</p>
+          <div class="tuiles" id="liste-exemples" aria-label="Exemples de messages"></div>
           <p class="note"><svg width="16" height="16"><use href="#i-cadenas"/></svg> Rien n'est enregistré : le message est analysé puis oublié. Les liens ne sont jamais ouverts.</p>
         </div>
 
@@ -183,7 +189,7 @@
             <svg class="logo-marque petite" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-vigi"/></svg>
             <div>
               <p class="discussion-nom">VigiBénin</p>
-              <p class="discussion-statut">vérifie les messages suspects</p>
+              <p class="discussion-statut" id="statut-bot"><span class="pastille-etat" aria-hidden="true"></span> <span>vérifie les messages suspects</span></p>
             </div>
           </div>
           <div class="mur" id="mur">
@@ -197,6 +203,42 @@
             </button>
           </form>
         </div>
+      </div>
+    </section>
+
+    <!-- 3 bis. Signaler et voir sa commune : branchés sur POST /api/signaler et GET /api/alertes (app.js) -->
+    <section class="section" id="agir" aria-label="Signaler une arnaque et voir ta commune">
+      <div class="conteneur agir-grille">
+        <form class="panneau" id="signaler" aria-labelledby="titre-signaler" novalidate>
+          <p class="surtitre"><svg width="26" height="10"><use href="#i-fleche"/></svg> tu as reçu une arnaque</p>
+          <h2 class="titre-section" id="titre-signaler"><b>Signaler</b> une arnaque</h2>
+          <p class="panneau-texte">Même sans le message sous la main. Deux réponses, et ta commune est prévenue.</p>
+          <fieldset class="champ">
+            <legend>Quel type d'arnaque&nbsp;?</legend>
+            <div class="choix-types" id="signaler-types"></div>
+          </fieldset>
+          <div class="champ">
+            <label for="signaler-commune">Dans quelle commune&nbsp;?</label>
+            <input id="signaler-commune" class="saisie-commune" list="liste-communes" autocomplete="off" placeholder="Ex. : Cotonou, Calavi, Parakou" required>
+          </div>
+          <button type="submit" class="bouton-jaune" id="signaler-envoyer"><svg width="26" height="10"><use href="#i-fleche"/></svg> Envoyer le signalement</button>
+          <p class="retour" id="signaler-retour" role="status" aria-live="polite"></p>
+          <p class="note"><svg width="16" height="16"><use href="#i-cadenas"/></svg> Ni nom, ni numéro, ni message : seulement le type, la commune et la date.</p>
+        </form>
+
+        <div class="panneau panneau-vert" id="ma-commune" aria-labelledby="titre-commune">
+          <p class="surtitre surtitre-clair"><svg width="26" height="10"><use href="#i-fleche"/></svg> près de chez toi</p>
+          <h2 class="titre-section titre-clair" id="titre-commune">Ce qui circule <b>dans ta commune</b></h2>
+          <form class="recherche-commune" id="form-commune" role="search" novalidate>
+            <label for="commune-cherchee" class="visuellement-cache">Ta commune</label>
+            <input id="commune-cherchee" class="saisie-commune" list="liste-communes" autocomplete="off" placeholder="Ta commune" required>
+            <button type="submit" class="bouton-jaune">Voir</button>
+          </form>
+          <div class="resultat-commune" id="resultat-commune" aria-live="polite">
+            <p class="panneau-texte">Choisis ta commune pour voir les arnaques signalées ces derniers jours, et la question à poser si on te contacte.</p>
+          </div>
+        </div>
+        <datalist id="liste-communes"></datalist>
       </div>
     </section>
 
@@ -225,12 +267,11 @@
             <li><strong>Tous les téléphones.</strong> Le menu USSD existe déjà sur les téléphones à touches, même sans internet.</li>
             <li><strong>Les voisins protègent les voisins.</strong> Aujourd'hui, un signalement VigiBénin ne garde que le type d'arnaque, la commune et la date. Demain, avec l'opérateur, les numéros signalés par plusieurs personnes deviendraient une liste de numéros à risque.</li>
           </ul>
-          <p class="note note-fictif"><span class="etiquette">Maquette</span> Démonstration de la vision, pas un vrai service opérateur. Le code, les numéros et les montants sont fictifs.</p>
+          <p class="note note-fictif"><span class="etiquette">Concept</span> Démonstration interactive : ce service n'existe pas encore chez les opérateurs. Le code, le numéro et le montant sont fictifs.</p>
         </div>
 
         <figure class="ussd" id="ussd">
-          <p class="ussd-mention"><span class="etiquette">Maquette</span> pas un vrai service opérateur</p>
-          <div class="telephone" id="telephone" role="group" aria-label="Téléphone à touches (maquette)">
+          <div class="telephone" id="telephone" role="group" aria-label="Téléphone à touches (démonstration)">
             <span class="telephone-hp" aria-hidden="true"></span>
             <div class="ecran" id="ussd-ecran" tabindex="0" aria-describedby="ussd-consigne">
               <p class="ecran-appel"><span aria-hidden="true">📞</span> Appel en cours<br><span class="ecran-numero">+229 01 00 00 00 00</span> <span class="ecran-duree" id="ussd-duree" aria-hidden="true">01:12</span></p>
@@ -271,7 +312,7 @@
           <h2 class="titre-section" id="titre-carte">La <b>carte</b> des arnaques</h2>
           <p class="chapo">Les signalements des 7 derniers jours, commune par commune. Choisis un type d'arnaque.</p>
           <div class="filtres" id="filtres" role="group" aria-label="Type d'arnaque"></div>
-          <p class="note note-fictif" id="carte-source" aria-live="polite"><span class="etiquette">Chiffres inventés</span> pour la démo. Aucun vrai signalement n'est affiché.</p>
+          <p class="note note-direct" id="carte-source" aria-live="polite">Chargement des signalements…</p>
         </div>
         <figure class="carte-figure">
           <div class="carte-zoom">
@@ -309,7 +350,9 @@
     <div class="conteneur pied-grille">
       <div class="pied-marque">
         <a class="logo" href="#haut"><svg class="logo-marque" width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><use href="#logo-vigi"/></svg><span class="logo-nom">Vigi<b>Bénin</b></span></a>
-        <p>Vérifier, signaler, alerter, en fongbé et en français.<br>Projet SafeSpace Hacks 2026.</p>
+        <p>Vérifier, signaler, alerter, en fongbé et en français.<br>Né au hackathon SafeSpace Hacks 2026.</p>
+        <p class="etat-service" id="etat-service"><span class="pastille-etat" aria-hidden="true"></span> <span>État du service…</span></p>
+        <p class="pied-liens"><a href="https://github.com/Raoul-07/vigibenin">Code source</a> · <a href="https://github.com/Raoul-07/vigibenin/issues">Signaler un problème</a></p>
       </div>
       <div class="credits" id="credits">
         <h2>Crédits</h2>
@@ -317,7 +360,8 @@
           <a href="https://commons.wikimedia.org/wiki/File:Zemidjan_Porto_Novo.jpg">Zemidjan Porto Novo</a> par Oloudare king ;
           <a href="https://commons.wikimedia.org/wiki/File:Monument_de_l%27Amazone_au_Benin.jpg">Monument de l'Amazone au Benin</a> par Alfrednadjere.</p>
         <p>Carte : <a href="https://www.geoboundaries.org">geoBoundaries</a> (Map Maker Ltd., Stanford Earthworks), domaine public, tracés simplifiés.</p>
-        <p>Globe : <a href="https://www.naturalearthdata.com">Natural Earth</a>, domaine public. Animation d'accueil dessinée en code ; la vidéo du zem, quand elle s'affiche, est générée par IA avec Google Flow.</p>
+        <p>Images satellite : <a href="https://earthobservatory.nasa.gov/features/BlueMarble">Blue Marble Next Generation</a> (NASA Earth Observatory, Reto Stöckli), servies par <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, domaine public.</p>
+        <p>Globe : <a href="https://www.naturalearthdata.com">Natural Earth</a>, domaine public. Animation d'accueil dessinée en code ; les vidéos du zem et du ciel, quand elles s'affichent, sont générées par IA avec Google Flow.</p>
       </div>
     </div>
     <div class="pied-bande">
@@ -325,16 +369,17 @@
         <a href="#haut">Accueil</a>
         <a href="#verifier">Vérifier</a>
         <a href="#carte">Carte</a>
-        <a href="#vision">Demain : la maquette</a>
+        <a href="#signaler">Signaler</a>
+        <a href="#vision">Demain</a>
         <a href="#donnees">Confidentialité</a>
         <a href="#credits">Crédits</a>
       </nav>
     </div>
   </footer>
 
-  <script src="app.js"></script>
-  <script src="ussd.js"></script>
-  <script src="scene.js"></script>
-  <script src="finitions.js"></script>
+  <script src="app.js?v=11"></script>
+  <script src="ussd.js?v=11"></script>
+  <script src="scene.js?v=11"></script>
+  <script src="finitions.js?v=11"></script>
 </body>
 </html>
